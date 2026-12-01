@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "PRAXIS — Conector SIAP",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Conector mínimo para abrir o PRAXIS em aba separada e integrar atividades nas colunas do SIAP.",
   "content_scripts": [
     {
