@@ -28,3 +28,8 @@ Endereço esperado: https://filemonsk8-commits.github.io/praxis-assistente-pedag
 5. Testar em Firefox Android, computador e demais navegadores-alvo.
 
 **Segurança:** não armazene senhas do SIAP no aplicativo. O usuário deve autenticar-se diretamente no portal oficial.
+
+
+## Conector SIAP (primeira etapa)
+
+A pasta [integracao](./integracao) contém o conector de navegador para abrir o PRAXIS dentro do SIAP e ler a estrutura da página localmente. Esta primeira etapa é **somente leitura**: não digita notas, não altera frequência e não salva lançamentos. Consulte [as instruções de instalação](./integracao/README.md).
