@@ -55,7 +55,7 @@ label.field-label{display:block;color:#d8e4f4;font-size:12px;font-weight:700;mar
 (()=>{'use strict';
 const APP_SOURCE='PRAXIS_APP', BRIDGE_SOURCE='PRAXIS_BRIDGE';
 const $=id=>document.getElementById(id);
-let snapshot=null, selectedIndex=-1, validation=null, applying=false, installPrompt=null, bridgeAnswered=false;
+let snapshot=null, selectedIndex=-1, validation=null, applying=false, installPrompt=null, bridgeAnswered=false, handshakeAttempts=0, handshakeTimer=null;
 function connection(kind,title,message){$('connection').className='connection '+kind;$('connectionTitle').textContent=title;$('connectionText').textContent=message;$('appState').textContent=kind==='ok'?'Conectado ao SIAP':kind==='error'?'Falha na conexão':'Aguardando SIAP'}
 function status(kind,message){$('actionStatus').className='status'+(kind?' '+kind:'');$('actionStatus').textContent=message}
 function send(type,payload={}){window.postMessage({source:APP_SOURCE,type,payload},location.origin);return true}
@@ -112,7 +112,7 @@ $('notesInput').addEventListener('input',()=>{validation=null;buttons()});
 $('refreshSiap').addEventListener('click',()=>{validation=null;buttons();status('','Atualizando a leitura da tela do SIAP…');send('REQUEST_SIAP_SNAPSHOT')});$('validateBtn').addEventListener('click',validate);$('applyBtn').addEventListener('click',apply);
 $('clearBtn').addEventListener('click',()=>{$('notesInput').value='';validation=null;buttons();status('','Caixa de notas limpa. As notas já registradas no SIAP não foram alteradas.')});
 window.addEventListener('message',event=>{
- if(event.origin!==location.origin||event.source!==window)return;const m=event.data;if(!m||m.source!==BRIDGE_SOURCE)return;bridgeAnswered=true;
+ if(event.origin!==location.origin||event.source!==window)return;const m=event.data;if(!m||m.source!==BRIDGE_SOURCE)return;bridgeAnswered=true;if(handshakeTimer){clearInterval(handshakeTimer);handshakeTimer=null;}
  if(m.type==='SIAP_SNAPSHOT'){
   validation=null;applying=false;snapshot=m.payload||null;selectedIndex=0;
   if(!snapshot?.columns?.length){connection('warn','Conectado, mas nenhuma coluna identificada','Abra a tela de edição das atividades no SIAP e atualize a leitura.');renderColumns();status('warn','Não encontrei listas .listaDeNotas visíveis nesta tela.');return}
@@ -122,7 +122,7 @@ window.addEventListener('message',event=>{
  if(m.type==='APPLY_RESULT'){applying=false;buttons();const r=m.payload||{};if(r.ok){status('ok',r.message+' O PRAXIS não acionou Salvar. Confira os campos e faça o salvamento oficial no SIAP.');send('REQUEST_SIAP_SNAPSHOT')}else status('error',r.message||'Não foi possível preencher os campos.')}
  if(m.type==='BRIDGE_ERROR'){applying=false;buttons();status('error',m.payload?.message||'O conector informou um erro.')}
 });
-connection('warn','Procurando o SIAP','Abra o SIAP em outra aba, entre na tela de atividades e mantenha a sessão ativa. Se não conectar, instale o conector do navegador uma única vez.');$('columnSelect').disabled=true;$('notesInput').disabled=true;$('validateBtn').disabled=true;$('applyBtn').disabled=true;send('PRAXIS_READY');window.setTimeout(()=>{if(!bridgeAnswered){connection('error','Conector do navegador não detectado','Instale a extensão PRAXIS da pasta integracao no Chrome/Edge. Depois, recarregue o aplicativo e o SIAP.');status('warn','O aplicativo está aberto, mas precisa do conector em segundo plano para acessar a tela do SIAP.')}},3500);
+connection('warn','Procurando o conector','Verificando a extensão em segundo plano e procurando uma aba autenticada do SIAP.');$('columnSelect').disabled=true;$('notesInput').disabled=true;$('validateBtn').disabled=true;$('applyBtn').disabled=true;const startHandshake=()=>{if(bridgeAnswered)return;handshakeAttempts++;send('PRAXIS_READY');if(handshakeAttempts>=12){if(!bridgeAnswered){connection('error','Conector do navegador não detectado','Abra chrome://extensions, recarregue a extensão PRAXIS e atualize esta página.');status('warn','A ponte do navegador não respondeu. Confira se a extensão está ativa e se o acesso ao site do PRAXIS está permitido.')}if(handshakeTimer)clearInterval(handshakeTimer)}};startHandshake();handshakeTimer=setInterval(startHandshake,1000);
 const installBtn=$('installBtn');
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;installBtn.hidden=false;});
 window.addEventListener('appinstalled',()=>{installPrompt=null;installBtn.hidden=true;});
