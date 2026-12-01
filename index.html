@@ -30,8 +30,8 @@ label.field-label{display:block;color:#d8e4f4;font-size:12px;font-weight:700;mar
 <body>
 <main class="shell">
 <header class="top"><div class="brand"><img src="./assets/praxis-icon.svg" alt=""><div><h1>PRAXIS</h1><p>Assistente Pedagógico</p></div></div><div class="top-actions"><span class="tag" id="appState">Aguardando SIAP</span><button class="install-btn" id="installBtn" type="button">Instalar PRAXIS</button></div></header>
-<section class="hero"><div class="eyebrow">Tecnologia a serviço da educação</div><h2>Atividades dos alunos<br>Coluna A e Coluna B.</h2><p>Prepare a sequência de notas, confira a correspondência com os alunos e preencha os campos disponíveis no SIAP. O aplicativo abre em uma aba própria. O salvamento oficial permanece sob sua responsabilidade.</p></section>
-<div class="connection warn" id="connection"><i class="dot"></i><div><strong id="connectionTitle">Aguardando conexão com o SIAP</strong><span id="connectionText">Abra o SIAP e entre na tela de atividades. O conector em segundo plano fará a comunicação automaticamente.</span></div></div>
+<section class="hero"><div class="eyebrow">Tecnologia a serviço da educação</div><h2>Atividades dos alunos<br>Coluna A e Coluna B.</h2><p>Prepare e lance as notas das atividades em uma única interface. O PRAXIS se comunica com a sessão autenticada do SIAP em segundo plano e aciona a mudança de campo para disparar o salvamento automático.</p></section>
+<div class="connection warn" id="connection"><i class="dot"></i><div><strong id="connectionTitle">Aguardando conexão com o SIAP</strong><span id="connectionText">O SIAP precisa estar aberto e autenticado no mesmo navegador, mas você poderá continuar trabalhando pela janela do PRAXIS.</span></div></div>
 <section class="grid">
 <div class="card">
 <h3>Preparar lançamento</h3><p class="sub">Cole uma nota por linha, mantendo exatamente a ordem em que os alunos aparecem no SIAP.</p>
@@ -39,17 +39,17 @@ label.field-label{display:block;color:#d8e4f4;font-size:12px;font-weight:700;mar
 <div class="actions"><button class="btn" id="refreshSiap" type="button">Atualizar leitura do SIAP</button></div>
 <label class="field-label" for="notesInput">Notas das atividades</label><textarea id="notesInput" spellcheck="false" placeholder="Cole uma nota por aluno, nesta ordem:&#10;10,0&#10;8,5&#10;7,0&#10;..." disabled></textarea>
 <p class="hint">Não exclua a linha de um aluno que esteja sem campo editável. Deixe a posição vazia para preservar a sequência.</p>
-<div class="actions"><button class="btn" id="validateBtn" disabled>Conferir sequência</button><button class="btn primary" id="applyBtn" disabled>Preencher no SIAP</button><button class="btn" id="clearBtn">Limpar notas</button></div>
-<div class="status" id="actionStatus">A leitura da turma aparecerá aqui quando o conector em segundo plano localizar o SIAP aberto.</div>
+<div class="actions"><button class="btn" id="validateBtn" disabled>Conferir sequência</button><button class="btn primary" id="applyBtn" disabled>Lançar atividades</button><button class="btn" id="clearBtn">Limpar notas</button></div>
+<div class="status" id="actionStatus">A leitura da turma aparecerá aqui quando o conector localizar a sessão do SIAP em segundo plano.</div>
 </div>
 <aside class="card">
 <h3>Resumo da turma</h3><p class="sub">Dados identificados na tela atual do SIAP.</p>
 <div class="metrics"><div class="metric"><strong id="mStudents">—</strong><span>Posições na turma</span></div><div class="metric"><strong id="mFields">—</strong><span>Campos editáveis</span></div><div class="metric"><strong id="mSkipped">—</strong><span>Sem campo</span></div><div class="metric"><strong id="mColumns">—</strong><span>Colunas detectadas</span></div></div>
-<div class="status warn">O PRAXIS preenche somente os campos de atividade. Não marca frequência, não altera situação de transferência e não clica em Salvar.</div>
+<div class="status warn">O PRAXIS atua somente nas atividades das colunas A e B. Não altera frequência, transferência ou outras notas. Após cada campo, aciona a mudança de foco para o SIAP executar seu salvamento automático.</div>
 </aside>
 </section>
 <section class="card preview-card"><div class="preview-head"><div><h3>Conferência dos alunos</h3><p class="sub" style="margin:4px 0 0">A prévia mostra a ordem que será respeitada no preenchimento.</p></div><span class="tag" id="previewColumn">Nenhuma coluna selecionada</span></div><div class="preview" id="preview"><div class="empty">Conecte-se ao SIAP para visualizar os alunos e os campos da coluna.</div></div></section>
-<footer class="foot">PRAXIS · Aplicativo web independente · O professor continua responsável pelo salvamento oficial no SIAP.</footer>
+<footer class="foot">PRAXIS · Aplicativo independente · Lançamento das atividades A e B pelo PRAXIS.</footer>
 </main>
 <script>
 (()=>{'use strict';
@@ -120,7 +120,7 @@ window.addEventListener('message',event=>{
   connection('ok','PRAXIS conectado ao SIAP','Tela: '+(snapshot.pageType||'SIAP')+'. Leitura atualizada às '+new Date(snapshot.capturedAt).toLocaleTimeString('pt-BR')+'.');
   renderColumns();status('', 'Selecione Coluna A ou Coluna B, cole as notas das atividades na ordem do SIAP e clique em Conferir sequência.')
  }
- if(m.type==='APPLY_RESULT'){applying=false;buttons();const r=m.payload||{};if(r.ok){status('ok',r.message+' O PRAXIS não acionou Salvar. Confira os campos e faça o salvamento oficial no SIAP.');send('REQUEST_SIAP_SNAPSHOT')}else status('error',r.message||'Não foi possível preencher os campos.')}
+ if(m.type==='APPLY_RESULT'){applying=false;buttons();const r=m.payload||{};if(r.ok){status('ok',r.message+' O PRAXIS acionou a mudança de campo em cada nota. O valor foi conferido na tela; o salvamento automático é executado pelo SIAP.');send('REQUEST_SIAP_SNAPSHOT')}else status('error',r.message||'Não foi possível preencher os campos.')}
  if(m.type==='BRIDGE_ERROR'){applying=false;buttons();status('error',m.payload?.message||'O conector informou um erro.')}
 });
 connection('warn','Procurando o conector','Verificando a extensão em segundo plano e procurando uma aba autenticada do SIAP.');$('columnSelect').disabled=true;$('notesInput').disabled=true;$('validateBtn').disabled=true;$('applyBtn').disabled=true;const startHandshake=()=>{if(bridgeAnswered)return;handshakeAttempts++;send('PRAXIS_READY');if(handshakeAttempts>=12){if(!bridgeAnswered){connection('error','Conector do navegador não detectado','Abra chrome://extensions, recarregue a extensão PRAXIS e atualize esta página.');status('warn','A ponte do navegador não respondeu. Confira se a extensão está ativa e se o acesso ao site do PRAXIS está permitido.')}if(handshakeTimer)clearInterval(handshakeTimer)}};startHandshake();handshakeTimer=setInterval(startHandshake,1000);
