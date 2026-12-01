@@ -27,12 +27,14 @@ A versão atual foi preparada para Manifest V3 com service worker, arquitetura c
 3. Abra o aplicativo PRAXIS pelo ícone instalado ou pelo endereço do GitHub Pages.
 4. O PRAXIS localiza a aba do SIAP em segundo plano. Não é necessário clicar em nada dentro do SIAP.
 5. Escolha Coluna A ou B, cole as notas na ordem dos alunos e confira a sequência.
-6. Inicie o lançamento pelo PRAXIS. O conector preenche um campo por vez, dispara a mudança de campo e confere se o valor permaneceu na tela.
+6. Inicie o lançamento pelo PRAXIS. O conector preenche um campo por vez, dispara a mudança de campo e confere se o valor permaneceu na tela. Essa conferência não comprova a gravação no servidor; após um teste controlado, é necessário atualizar a página e confirmar que o SIAP manteve a nota.
 7. O SIAP executa o salvamento automático ao sair de cada campo, conforme o comportamento informado pelo professor. O conector não clica em Salvar.
 
 ## Escopo e segurança
 
 - Exclusivo para atividades nas colunas A e B; não lança provas ou avaliações de bloco.
+- Associa cada campo ao estudante pela matrícula do SIAP, conferindo a correspondência nas duas listas antes de liberar o lançamento.
+- Identifica estudantes com situação `T` como transferidos e preserva seus campos; situação de matrícula desconhecida, matrícula ausente ou duplicada bloqueia o lançamento.
 - Mantém a ordem original dos estudantes e preserva posições sem campo editável.
 - Interrompe diante de campos ambíguos ou alterações na tela.
 - Não marca frequência, não altera situação de transferência e não clica no botão oficial Salvar.
