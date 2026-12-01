@@ -3,32 +3,64 @@ const SIAP_ORIGIN='https://siap.educacao.go.gov.br';
 if(window.top!==window.self||location.origin!==SIAP_ORIGIN)return;
 const wait=ms=>new Promise(resolve=>window.setTimeout(resolve,ms));
 function textOf(el){return(el&&(el.innerText||el.textContent)||'').replace(/\s+/g,' ').trim().slice(0,500)}
-function studentLabel(item){
- const input=item?.querySelector('input.seeTextField,input[type="text"]');
- if(!input)return textOf(item);
- let node=input;
- for(let depth=0;node&&depth<9;depth++,node=node.parentElement){
-  const fields=node.querySelectorAll?.('input.seeTextField,input[type="text"]');
-  if(!fields||fields.length!==1)continue;
-  const value=textOf(node);
-  if(!value)continue;
-  const normalized=value.replace(/\\b\\d{1,2}[,.]\\d{1,2}\\b/g,' ').replace(/\\s+/g,' ').trim();
-  if(normalized.length>=4&&normalized.length<=300)return normalized.slice(0,250);
- }
- const row=input.closest('tr');
- if(row){
-  const cells=[...row.querySelectorAll('th,td')],inputCell=input.closest('td,th'),index=cells.indexOf(inputCell);
-  const before=cells.slice(0,index<0?cells.length:index).map(textOf).filter(Boolean);
-  if(before.length)return before.join(' ').slice(0,250);
- }
- return textOf(item);
+function rosterFor(doc){
+ const map=new Map(),errors=[];
+ const elements=[...doc.querySelectorAll('.item .aluno')].filter(el=>!el.closest('.listaDeNotas'));
+ elements.forEach((el,index)=>{
+  const item=el.closest('.item'),matricula=String(item?.getAttribute('data-matricula')||'').trim();
+  const situation=String(item?.getAttribute('data-codigosituacao')||'').trim().toUpperCase();
+  const name=textOf(el).replace(/^\s*\d+\s*[.)-]\s*/,'').trim();
+  if(!item||!matricula||!name){errors.push({position:index+1,reason:'Registro de estudante sem nome ou matrícula'});return}
+  if(map.has(matricula)){errors.push({position:index+1,reason:'Matrícula duplicada na lista de estudantes'});return}
+  map.set(matricula,{name,situation});
+ });
+ return{map,errors,total:elements.length};
 }
 function visible(el){if(!el||!el.isConnected)return false;const view=el.ownerDocument.defaultView;if(!view)return false;const s=view.getComputedStyle(el);return el.getClientRects().length>0&&s.display!=='none'&&s.visibility!=='hidden'&&s.visibility!=='collapse'}
 function eligible(input){return!!input&&input.isConnected&&!input.disabled&&!input.readOnly&&visible(input)}
 function documents(){const result=[document];document.querySelectorAll('iframe,frame').forEach(frame=>{try{const doc=frame.contentDocument||frame.contentWindow.document;if(doc&&!result.includes(doc))result.push(doc)}catch(e){}});return result}
 function inactive(item){if(!item)return false;if(item.getAttribute('data-status')==='1')return true;const state=item.querySelector('.controle.situacao');if(!state)return false;const value=[state.getAttribute('title')||'',state.getAttribute('aria-label')||'',state.textContent||''].join(' ');return/rem\.?\s*p\/|remanej|transferid|inativ|desligad|cancelad|desistent|evadid/i.test(value)}
-function readColumns(){const docs=documents(),columns=[];docs.forEach((doc,docIndex)=>{const lists=[...doc.querySelectorAll('.listaDeNotas')].filter(visible);lists.forEach((list,listIndex)=>{const items=[...list.querySelectorAll('.item')].filter(item=>item.closest('.listaDeNotas')===list);if(!items.length)return;const rows=[],errors=[];let lastTop=-Infinity;items.forEach((item,i)=>{const position=i+1,top=item.getBoundingClientRect().top;if(top+1<lastTop)errors.push({position,reason:'Ordem visual diferente da ordem da lista'});lastTop=top;const all=[...item.querySelectorAll('input.seeTextField,input[type="text"]')],edit=all.filter(eligible),isInactive=inactive(item);const row={position,label:studentLabel(item),action:'ERROR',inputCount:all.length,editableCount:edit.length,currentValue:all.length===1?String(all[0].value||'').trim():'',inactive:isInactive};if(all.length===0)row.action='SKIP';else if(edit.length===0)errors.push({position,reason:'Campo encontrado, mas não editável ou invisível'});else if(all.length!==1||edit.length!==1)errors.push({position,reason:'Quantidade ambígua de campos'});else if(isInactive)errors.push({position,reason:'Indicador de inatividade com campo editável'});else{row.action='WRITE';row.currentValue=String(edit[0].value||'').trim()}rows.push(row)});const fingerprint=JSON.stringify(rows.map(r=>[r.position,r.label,r.action,r.inputCount,r.editableCount,r.currentValue,r.inactive]));columns.push({docIndex,listIndex,totalRows:items.length,editableCount:rows.filter(r=>r.action==='WRITE').length,skipCount:rows.filter(r=>r.action==='SKIP').length,errors,rows,fingerprint})})});return columns.slice(0,2)}
-function makeSnapshot(){const path=location.pathname||'/';let pageType='outra tela do SIAP';if(/LancamentoNotasModeloListagem\.aspx/i.test(path))pageType='listagem de lançamentos';if(/LancamentoNotasModeloEdicao\.aspx/i.test(path))pageType='edição de lançamento';return{capturedAt:new Date().toISOString(),title:document.title||'',path,pageType,columns:readColumns()}}
+function readColumns(){
+ const docs=documents(),columns=[];
+ docs.forEach((doc,docIndex)=>{
+  const lists=[...doc.querySelectorAll('.listaDeNotas')].filter(visible);
+  if(!lists.length)return;
+  const roster=rosterFor(doc);
+  lists.forEach((list,listIndex)=>{
+   const items=[...list.querySelectorAll('.item')].filter(item=>item.closest('.listaDeNotas')===list);
+   if(!items.length)return;
+   const rows=[],errors=[...roster.errors];
+   if(lists.length!==2)errors.push({position:0,reason:'Quantidade de listas diferente de duas; não é seguro identificar A e B.'});
+   if(roster.total!==items.length)errors.push({position:0,reason:'Quantidade de estudantes diferente da quantidade de campos de nota.'});
+   let lastTop=-Infinity;
+   items.forEach((item,i)=>{
+    const position=i+1,top=item.getBoundingClientRect().top;
+    if(top+1<lastTop)errors.push({position,reason:'Ordem visual diferente da ordem da lista'});
+    lastTop=top;
+    const matricula=String(item.getAttribute('data-matricula')||'').trim();
+    const student=roster.map.get(matricula);
+    const all=[...item.querySelectorAll('input.seeTextField,input[type="text"]')],edit=all.filter(eligible);
+    const isInactive=inactive(item),transferred=student?.situation==='T';
+    const row={position,matricula,label:student?.name||'',situation:student?.situation||'',action:'ERROR',inputCount:all.length,editableCount:edit.length,currentValue:all.length===1?String(all[0].value||'').trim():'',inactive:isInactive,reason:''};
+    if(!matricula){row.reason='Campo de nota sem matrícula';errors.push({position,reason:row.reason})}
+    else if(!student){row.reason='Matrícula não encontrada na lista de estudantes';errors.push({position,reason:row.reason})}
+    else if(all.length===0){row.action='SKIP';row.reason='Sem campo de nota'}
+    else if(edit.length===0){row.reason='Campo não editável ou invisível';errors.push({position,reason:row.reason})}
+    else if(all.length!==1||edit.length!==1){row.reason='Quantidade ambígua de campos';errors.push({position,reason:row.reason})}
+    else if(transferred){row.action='SKIP';row.reason='Aluno transferido — situação T no SIAP'}
+    else if(isInactive){row.reason='Indicador de inatividade com campo editável';errors.push({position,reason:row.reason})}
+    else{row.action='WRITE';row.currentValue=String(edit[0].value||'').trim()}
+    rows.push(row);
+   });
+   const seen=new Set();
+   rows.forEach(row=>{if(row.matricula){if(seen.has(row.matricula))errors.push({position:row.position,reason:'Matrícula duplicada na lista de notas'});seen.add(row.matricula)}});
+   const fingerprint=JSON.stringify(rows.map(r=>[r.position,r.matricula,r.label,r.situation,r.action,r.inputCount,r.editableCount,r.currentValue,r.inactive]));
+   columns.push({docIndex,listIndex,totalRows:items.length,editableCount:rows.filter(r=>r.action==='WRITE').length,skipCount:rows.filter(r=>r.action==='SKIP').length,transferredCount:rows.filter(r=>r.situation==='T').length,errors,rows,fingerprint,description:list.getAttribute('data-descricao')||''});
+  });
+ });
+ return columns.slice(0,2);
+}
+function makeSnapshot(){const path=location.pathname||'/';let pageType='outra tela do SIAP';if(/LancamentoNotasModeloListagem\.aspx/i.test(path))pageType='listagem de lançamentos';if(/LancamentoNotasModeloEdicao\.aspx|NotasModeloEdicao\.aspx/i.test(path))pageType='edição de lançamento';return{capturedAt:new Date().toISOString(),title:document.title||'',path,pageType,columns:readColumns()}}
 function setValueAndBlur(input,value){const view=input.ownerDocument.defaultView,setter=Object.getOwnPropertyDescriptor(view.HTMLInputElement.prototype,'value')?.set;input.focus();if(setter)setter.call(input,value);else input.value=value;input.dispatchEvent(new view.Event('input',{bubbles:true}));input.dispatchEvent(new view.Event('change',{bubbles:true}));input.blur()}
 function inspect(payload){if(!payload||!Number.isInteger(payload.columnIndex)||!Array.isArray(payload.notes))return{error:'Os dados recebidos do PRAXIS são inválidos.'};const columns=readColumns(),column=columns[payload.columnIndex];if(!column)return{error:'A coluna selecionada não foi encontrada. Atualize a leitura do SIAP.'};if(column.errors.length)return{error:'A coluna contém '+column.errors.length+' posição(ões) que precisam de revisão. Nenhuma nota foi preenchida.'};if(column.fingerprint!==payload.fingerprint)return{error:'A estrutura ou os valores dos campos mudaram desde a conferência. Atualize a leitura e confira novamente.'};let notes=payload.notes.map(v=>String(v??'').trim());while(notes.length>column.totalRows&&notes[notes.length-1]==='')notes.pop();if(notes.length!==column.totalRows)return{error:'A coluna possui '+column.totalRows+' posições, mas foram recebidas '+notes.length+' linhas.'};const missing=column.rows.filter(r=>r.action==='WRITE'&&notes[r.position-1]==='');if(missing.length)return{error:'Há notas vazias em campos editáveis nas posições: '+missing.map(r=>r.position).join(', ')+'.'};const overwrites=column.rows.filter(r=>r.action==='WRITE'&&r.currentValue!=='');if(overwrites.length&&payload.allowOverwrite!==true)return{error:'Há campos já preenchidos. Confirme a substituição no aplicativo.'};return{column,notes}}
 async function applyColumn(payload){
@@ -47,7 +79,7 @@ async function applyColumn(payload){
    if(!input.isConnected||String(input.value??'').trim()!==value)throw new Error('O campo da posição '+row.position+' não manteve o valor após a mudança de campo.');
    verified++;
   }
-  return{ok:true,filled,verified,skipped,message:'Lançamento enviado: '+filled+' campo(s) preenchido(s), com mudança de campo acionada e valor conferido na tela. '+skipped+' posição(ões) sem campo foram puladas. O SIAP deve executar o salvamento automático ao sair de cada campo.'}
+  return{ok:true,filled,verified,skipped,message:'Lançamento enviado: '+filled+' campo(s) preenchido(s), com mudança de campo acionada e valor conferido na tela. '+skipped+' posição(ões) foram preservadas, incluindo estudantes transferidos. O salvamento automático ainda precisa ser confirmado após atualizar a página do SIAP.'}
  }catch(error){return{ok:false,filled,verified,skipped,message:'Lançamento interrompido após '+filled+' campo(s), dos quais '+verified+' tiveram o valor conferido na tela. '+(error?.message||'Erro desconhecido')+' Atualize a leitura antes de continuar.'}}
 }
 chrome.runtime.onMessage.addListener((message,sender,sendResponse)=>{if(message?.target!=='PRAXIS_SIAP')return;if(message.type==='READ_SIAP'){sendResponse({ok:true,payload:makeSnapshot()});return}if(message.type==='APPLY_COLUMN'){applyColumn(message.payload||{}).then(sendResponse);return true}});
