@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "PRAXIS — Assistente Pedagógico",
+  "short_name": "PRAXIS",
+  "description": "Assistente pedagógico para organizar avaliações e preparar lançamentos no SIAP.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1224",
+  "theme_color": "#101a35",
+  "icons": [
+    {"src":"./assets/praxis-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}
