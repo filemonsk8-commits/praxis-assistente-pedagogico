@@ -6,13 +6,13 @@
 <meta name="theme-color" content="#0c1730">
 <meta name="description" content="PRAXIS — aplicativo independente para preparar o lançamento das atividades dos estudantes nas colunas A e B do SIAP.">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" href="./assets/praxis-icon.svg" type="image/svg+xml">
+<link rel="icon" href="./assets/praxis-icon.svg" type="image/svg+xml">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="PRAXIS">\n<meta name="mobile-web-app-capable" content="yes">
 <title>PRAXIS — Atividades | Colunas A e B</title>
 <style>
 :root{color-scheme:dark;--bg:#091326;--panel:#111f39;--panel2:#182b4b;--line:#2a4163;--text:#f4f7fc;--muted:#a9b8ce;--blue:#4488ff;--cyan:#55d4df;--green:#40c88c;--amber:#f5bd67;--red:#ff7777}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 10% -8%,#203c69 0,transparent 43%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
 button,textarea,select{font:inherit}button{cursor:pointer}.shell{max-width:1180px;margin:auto;padding:20px 18px 56px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:12px}.brand img{width:48px;height:48px}.brand h1{font-size:23px;line-height:1;margin:0;letter-spacing:.14em}.brand p{font-size:12px;color:var(--muted);margin:5px 0 0}.tag{border:1px solid #36557f;background:#152a49;color:#c8dcfa;border-radius:99px;padding:7px 11px;font-size:11px;font-weight:650}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:12px}.brand img{width:48px;height:48px}.brand h1{font-size:23px;line-height:1;margin:0;letter-spacing:.14em}.brand p{font-size:12px;color:var(--muted);margin:5px 0 0}.tag{border:1px solid #36557f;background:#152a49;color:#c8dcfa;border-radius:99px;padding:7px 11px;font-size:11px;font-weight:650}.install-btn{border:1px solid #5594ff;background:#245dcc;color:#fff;border-radius:10px;padding:9px 13px;font:700 12px system-ui;cursor:pointer}.top-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 .hero{border:1px solid var(--line);border-radius:22px;padding:25px 27px;background:linear-gradient(118deg,#1a3155,#111f38 75%);box-shadow:0 18px 54px #0003}.eyebrow{color:var(--cyan);font-weight:750;font-size:11px;letter-spacing:.16em;text-transform:uppercase}.hero h2{font-size:clamp(26px,4.3vw,39px);line-height:1.12;margin:8px 0 9px}.hero p{margin:0;color:var(--muted);max-width:720px}
 .connection{display:flex;align-items:flex-start;gap:12px;padding:14px 15px;border:1px solid var(--line);border-radius:14px;background:#0d1a31;margin-top:17px}.connection .dot{width:10px;height:10px;border-radius:50%;background:#8c9bb0;flex:none;margin-top:5px;box-shadow:0 0 0 4px #8c9bb01a}.connection.ok .dot{background:var(--green);box-shadow:0 0 0 4px #40c88c1c}.connection.warn .dot{background:var(--amber);box-shadow:0 0 0 4px #f5bd671c}.connection strong{display:block;font-size:13px;margin-bottom:2px}.connection span{display:block;color:var(--muted);font-size:12px;line-height:1.45}
 .grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,.75fr);gap:17px;margin-top:17px}.card{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:19px;padding:21px}.card h3{font-size:18px;margin:0 0 4px}.sub{font-size:13px;color:var(--muted);margin:0 0 15px}
@@ -26,7 +26,7 @@ label.field-label{display:block;color:#d8e4f4;font-size:12px;font-weight:700;mar
 </head>
 <body>
 <main class="shell">
-<header class="top"><div class="brand"><img src="./assets/praxis-icon.svg" alt=""><div><h1>PRAXIS</h1><p>Assistente Pedagógico</p></div></div><span class="tag" id="appState">Aguardando SIAP</span></header>
+<header class="top"><div class="brand"><img src="./assets/praxis-icon.svg" alt=""><div><h1>PRAXIS</h1><p>Assistente Pedagógico</p></div></div><div class="top-actions"><span class="tag" id="appState">Aguardando SIAP</span><button class="install-btn" id="installBtn" type="button">Instalar PRAXIS</button></div></header>
 <section class="hero"><div class="eyebrow">Tecnologia a serviço da educação</div><h2>Atividades dos alunos<br>Coluna A e Coluna B.</h2><p>Prepare a sequência de notas, confira a correspondência com os alunos e preencha os campos disponíveis no SIAP. O aplicativo abre em uma aba própria. O salvamento oficial permanece sob sua responsabilidade.</p></section>
 <div class="connection warn" id="connection"><i class="dot"></i><div><strong id="connectionTitle">Aguardando conexão com o SIAP</strong><span id="connectionText">Abra o PRAXIS pelo botão do conector dentro do SIAP. O aplicativo será aberto em uma aba separada.</span></div></div>
 <section class="grid">
@@ -52,7 +52,7 @@ label.field-label{display:block;color:#d8e4f4;font-size:12px;font-weight:700;mar
 (()=>{'use strict';
 const SIAP_ORIGIN='https://siap.educacao.go.gov.br', APP_SOURCE='PRAXIS_APP', BRIDGE_SOURCE='PRAXIS_BRIDGE';
 const $=id=>document.getElementById(id);
-let snapshot=null, selectedIndex=-1, validation=null, applying=false;
+let snapshot=null, selectedIndex=-1, validation=null, applying=false, installPrompt=null;
 function connection(kind,title,message){$('connection').className='connection '+kind;$('connectionTitle').textContent=title;$('connectionText').textContent=message;$('appState').textContent=kind==='ok'?'Conectado ao SIAP':kind==='error'?'Falha na conexão':'Aguardando SIAP'}
 function status(kind,message){$('actionStatus').className='status'+(kind?' '+kind:'');$('actionStatus').textContent=message}
 function send(type,payload={}){if(!window.opener||window.opener.closed){connection('warn','Conector não encontrado','Feche esta aba e abra o PRAXIS pelo botão que aparece dentro do SIAP.');return false}window.opener.postMessage({source:APP_SOURCE,type,payload},SIAP_ORIGIN);return true}
@@ -121,6 +121,19 @@ window.addEventListener('message',event=>{
 });
 if(window.opener&&!window.opener.closed){connection('warn','Conector encontrado','Solicitando a leitura das colunas de atividades…');send('PRAXIS_READY')}
 else{connection('warn','Abra pelo SIAP','Use o botão PRAXIS dentro do SIAP para abrir este aplicativo em uma aba separada.');$('columnSelect').disabled=true;$('notesInput').disabled=true;$('validateBtn').disabled=true;$('applyBtn').disabled=true}
+const installBtn=$('installBtn');
+window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;installBtn.hidden=false;});
+window.addEventListener('appinstalled',()=>{installPrompt=null;installBtn.hidden=true;});
+installBtn.addEventListener('click',async()=>{
+ if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;return}
+ const ua=navigator.userAgent;
+ let msg='Para instalar, abra o menu do navegador e escolha “Instalar aplicativo” ou “Adicionar à tela inicial”.';
+ if(/iPhone|iPad|iPod/i.test(ua))msg='No Safari: toque em Compartilhar e depois em “Adicionar à Tela de Início”.';
+ else if(/Firefox/i.test(ua))msg='No Firefox: abra o menu e escolha “Instalar” ou “Adicionar à tela inicial”, se disponível.';
+ else if(/Edg/i.test(ua))msg='No Edge: abra Menu > Aplicativos > Instalar este site como aplicativo.';
+ else if(/Chrome/i.test(ua))msg='No Chrome: use o ícone de instalação na barra de endereço ou Menu > Transmitir, salvar e compartilhar > Instalar página como app.';
+ alert(msg);
+});
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 })();
 </script>
