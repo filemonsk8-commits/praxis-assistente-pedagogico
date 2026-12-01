@@ -2,15 +2,19 @@
   "id": "./",
   "name": "PRAXIS — Assistente Pedagógico",
   "short_name": "PRAXIS",
-  "description": "Assistente pedagógico para organizar avaliações e preparar lançamentos no SIAP.",
+  "description": "Aplicativo para preparar o lançamento das atividades dos estudantes nas colunas A e B do SIAP.",
   "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "any",
-  "background_color": "#0b1224",
-  "theme_color": "#101a35",
+  "background_color": "#091326",
+  "theme_color": "#0c1730",
+  "prefer_related_applications": false,
   "icons": [
+    {"src":"./assets/praxis-icon.svg","sizes":"192x192","type":"image/svg+xml","purpose":"any"},
+    {"src":"./assets/praxis-icon.svg","sizes":"512x512","type":"image/svg+xml","purpose":"any"},
     {"src":"./assets/praxis-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
   ]
 }
