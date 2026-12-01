@@ -22,10 +22,10 @@ A versão atual foi preparada para Manifest V3 com service worker, arquitetura c
 
 ## Uso diário
 
-1. Abra o SIAP no navegador e entre normalmente com sua conta.
-2. Deixe aberta a tela de edição das atividades.
+1. Abra o SIAP uma primeira vez no navegador e entre normalmente com sua conta.
+2. Deixe aberta a tela de edição das atividades A/B ao menos uma vez para que o conector memorize o endereço dessa tela durante a sessão do navegador.
 3. Abra o aplicativo PRAXIS pelo ícone instalado ou pelo endereço do GitHub Pages.
-4. O PRAXIS localiza a aba do SIAP em segundo plano. Não é necessário clicar em nada dentro do SIAP.
+4. Se a aba do SIAP for fechada, o PRAXIS tentará recriá-la em segundo plano no último endereço de atividades conhecido, reutilizando a sessão autenticada do mesmo perfil do navegador.
 5. Escolha Coluna A ou B, cole as notas na ordem dos alunos e confira a sequência.
 6. Inicie o lançamento pelo PRAXIS. O conector preenche um campo por vez, dispara a mudança de campo e confere se o valor permaneceu na tela. Essa conferência não comprova a gravação no servidor; após um teste controlado, é necessário atualizar a página e confirmar que o SIAP manteve a nota.
 7. O SIAP executa o salvamento automático ao sair de cada campo, conforme o comportamento informado pelo professor. O conector não clica em Salvar.
@@ -39,4 +39,8 @@ A versão atual foi preparada para Manifest V3 com service worker, arquitetura c
 - Interrompe diante de campos ambíguos ou alterações na tela.
 - Não marca frequência, não altera situação de transferência e não clica no botão oficial Salvar.
 - Não solicita nem armazena sua senha do SIAP.
-- O SIAP precisa permanecer aberto e autenticado no mesmo navegador em que o conector está instalado.
+- Se a aba do SIAP for fechada, o conector tenta reabri-la em segundo plano usando o último endereço de atividades conhecido nesta sessão do navegador.
+- Na primeira utilização, é necessário abrir o SIAP e autenticar-se normalmente; o conector não armazena senha nem cookies.
+- Se a sessão expirar, o SIAP poderá exibir a tela de autenticação. O professor deverá entrar novamente; o PRAXIS não contorna autenticação.
+- O navegador precisa permanecer aberto. Fechar o navegador encerra a comunicação e a memória temporária do último endereço de atividades.
+- Se a aba do SIAP for aberta pela primeira vez em um navegador sem endereço de atividades conhecido, será necessário entrar no SIAP e navegar até a tela de atividades A/B uma vez.
