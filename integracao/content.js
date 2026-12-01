@@ -1,6 +1,7 @@
 (()=>{'use strict';
 const SIAP_ORIGIN='https://siap.educacao.go.gov.br';
 if(window.top!==window.self||location.origin!==SIAP_ORIGIN)return;
+chrome.runtime.sendMessage({target:'PRAXIS_REGISTER_SIAP'});
 const wait=ms=>new Promise(resolve=>window.setTimeout(resolve,ms));
 function textOf(el){return(el&&(el.innerText||el.textContent)||'').replace(/\s+/g,' ').trim().slice(0,500)}
 function rosterFor(doc){
