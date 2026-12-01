@@ -84,10 +84,7 @@ function renderColumns(){
 function parseNotes(){
  const c=col();if(!c)return{error:'Nenhuma coluna do SIAP está selecionada.'};
  if(c.errors?.length)return{error:'A coluna contém posições que precisam de revisão: '+c.errors.map(e=>'posição '+e.position+' ('+e.reason+')').join('; ')+'. Nenhum campo será preenchido.'};
- let notes=String($('notesInput').value).replace(/\r
-?/g,'
-').split('
-');
+ let notes=String($('notesInput').value).replace(/\r\n?/g,'\n').split('\n');
  while(notes.length>c.totalRows&&notes[notes.length-1].trim()==='')notes.pop();
  if(notes.length!==c.totalRows)return{error:'A turma possui '+c.totalRows+' posições, mas foram recebidas '+notes.length+' linhas. Mantenha uma linha para cada posição, inclusive as sem campo.'};
  notes=notes.map(v=>v.trim());
