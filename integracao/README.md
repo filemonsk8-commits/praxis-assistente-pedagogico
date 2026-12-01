@@ -26,8 +26,9 @@ A versão atual foi preparada para Manifest V3 com service worker, arquitetura c
 2. Deixe aberta a tela de edição das atividades.
 3. Abra o aplicativo PRAXIS pelo ícone instalado ou pelo endereço do GitHub Pages.
 4. O PRAXIS localiza a aba do SIAP em segundo plano. Não é necessário clicar em nada dentro do SIAP.
-5. Escolha Coluna A ou B, cole as notas na ordem dos alunos, confira e preencha.
-6. Confira o resultado e clique em **Salvar** diretamente no SIAP, se estiver tudo correto.
+5. Escolha Coluna A ou B, cole as notas na ordem dos alunos e confira a sequência.
+6. Inicie o lançamento pelo PRAXIS. O conector preenche um campo por vez, dispara a mudança de campo e confere se o valor permaneceu na tela.
+7. O SIAP executa o salvamento automático ao sair de cada campo, conforme o comportamento informado pelo professor. O conector não clica em Salvar.
 
 ## Escopo e segurança
 
