@@ -44,7 +44,7 @@ function readColumns(){
    columns.push({docIndex,listIndex,totalRows:items.length,editableCount:rows.filter(r=>r.action==='WRITE').length,skipCount:rows.filter(r=>r.action==='SKIP').length,errors,rows,fingerprint})
   })
  });
- return columns
+ return columns.slice(0,2)
 }
 function makeSnapshot(){
  const path=location.pathname||'/';let pageType='outra tela do SIAP';
