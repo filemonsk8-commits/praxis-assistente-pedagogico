@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101a35">
+<meta name="description" content="PRAXIS — assistente pedagógico para organizar avaliações e preparar lançamentos no SIAP.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./assets/praxis-icon.svg" type="image/svg+xml">
+<title>PRAXIS — Assistente Pedagógico</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1224;--panel:#121d35;--panel2:#192744;--line:#293956;--text:#f3f6fc;--muted:#a7b5cb;--blue:#4d8dff;--cyan:#56d5df;--green:#43c78b;--orange:#ffbf69}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#1b3159 0,transparent 40%),var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+button,input,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1100px;margin:auto;padding:22px 18px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px}.brand{display:flex;align-items:center;gap:13px}.brand img{width:52px;height:52px}.brand h1{font-size:25px;letter-spacing:.12em;margin:0}.brand p{margin:0;color:var(--muted);font-size:13px}.status{border:1px solid #31517b;background:#142b4c;color:#bcd6ff;padding:7px 12px;border-radius:99px;font-size:12px}
+.hero{padding:28px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(120deg,#182b4b,#111d34 70%);box-shadow:0 18px 50px #0003}.eyebrow{color:var(--cyan);font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}.hero h2{font-size:clamp(27px,5vw,42px);line-height:1.12;margin:9px 0}.hero p{max-width:680px;color:var(--muted);margin:0}.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;margin-top:18px}.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px;min-width:0}.card h3{margin:0 0 5px;font-size:19px}.sub{color:var(--muted);font-size:13px;margin:0 0 17px}.drop{display:block;border:1px dashed #49658c;border-radius:15px;padding:18px;background:#0d1930}.drop textarea{width:100%;min-height:190px;resize:vertical;border:0;outline:0;background:transparent;color:var(--text);font:14px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}.drop textarea::placeholder{color:#71839e}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:11px 16px;border-radius:12px;font-weight:650}.btn.primary{background:linear-gradient(100deg,#3479ee,#2460ce);border-color:#4c8fff}.btn:disabled{opacity:.45;cursor:not-allowed}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.metric{padding:15px 12px;border:1px solid var(--line);border-radius:14px;background:#0e1930}.metric strong{display:block;font-size:27px}.metric span{font-size:12px;color:var(--muted)}.notice{margin-top:14px;padding:12px 14px;border-radius:12px;background:#182b48;color:#c4d6ef;font-size:13px}.notice.warn{background:#382a19;color:#ffdaa2}.notice.ok{background:#123629;color:#a8f0cf}.tablewrap{overflow:auto;margin-top:16px;border:1px solid var(--line);border-radius:12px}table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}th{color:#b8c9e2;background:#172642}td:last-child,th:last-child{text-align:right}.empty{color:var(--muted);padding:20px;text-align:center}.foot{color:#71829b;font-size:12px;text-align:center;margin-top:28px}.file{display:none}
+@media(max-width:760px){.shell{padding:14px 12px 40px}.top{margin-bottom:18px}.grid{grid-template-columns:1fr}.hero{padding:22px}.card{padding:17px}.brand h1{font-size:22px}.status{font-size:11px}.metrics{gap:7px}.metric{padding:12px 9px}.metric strong{font-size:23px}}
+</style>
+</head>
+<body>
+<main class="shell">
+<header class="top"><div class="brand"><img src="./assets/praxis-icon.svg" alt=""><div><h1>PRAXIS</h1><p>Assistente Pedagógico</p></div></div><span class="status" id="installState">Aplicativo web</span></header>
+<section class="hero"><div class="eyebrow">Tecnologia a serviço da educação</div><h2>Suas avaliações,<br>mais organizadas.</h2><p>Importe resultados, organize a relação de estudantes e prepare a conferência dos lançamentos. Uma experiência pensada para computador, tablet e celular.</p></section>
+<section class="grid">
+<div class="card"><h3>Importar resultados</h3><p class="sub">Cole uma tabela ou carregue um arquivo CSV, TXT ou Excel exportado para CSV.</p>
+<label class="drop"><textarea id="rawData" placeholder="Cole aqui os dados do EvalBee ou de outra planilha…&#10;&#10;Exemplo:&#10;Estudante | ACERTOS&#10;Ana Beatriz | 18&#10;Arthur Marques | 20"></textarea></label>
+<div class="actions"><button class="btn primary" id="analyze">Analisar dados</button><button class="btn" id="chooseFile">Importar arquivo</button><button class="btn" id="clear">Limpar</button><input class="file" id="fileInput" type="file" accept=".csv,.txt,.tsv,.xls,.xlsx"></div>
+<div id="feedback" class="notice">Os dados são processados localmente nesta página. Nada é enviado para um servidor.</div></div>
+<div class="card"><h3>Resumo da importação</h3><p class="sub">A leitura inicial identifica nomes e valores numéricos.</p>
+<div class="metrics"><div class="metric"><strong id="countAll">0</strong><span>Linhas lidas</span></div><div class="metric"><strong id="countValid">0</strong><span>Registros válidos</span></div><div class="metric"><strong id="countSkip">0</strong><span>Para revisar</span></div></div>
+<div class="notice warn" style="margin-top:16px">A integração com a página autenticada do SIAP será implementada e testada na próxima etapa. Esta versão ainda não preenche nem salva notas no SIAP.</div></div>
+</section>
+<section class="card" style="margin-top:18px"><h3>Prévia dos estudantes</h3><p class="sub">Confira como os dados foram interpretados antes de avançarmos para a integração.</p><div id="preview" class="empty">Nenhum resultado importado ainda.</div></section>
+<footer class="foot">PRAXIS · Projeto em desenvolvimento · O salvamento oficial continuará sob responsabilidade do professor.</footer>
+</main>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);let records=[];
+function normalize(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()}
+function splitLine(line){let sep=['\t',';','|',','].sort((a,b)=>line.split(b).length-line.split(a).length)[0];return line.split(sep).map(x=>x.trim().replace(/^["']|["']$/g,''))}
+function parse(text){let lines=text.replace(/^\uFEFF/,'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(!lines.length)return {all:0,valid:[],bad:[]};let rows=lines.map(splitLine);let header=rows[0].map(normalize);let nameIdx=header.findIndex(x=>/^(estudante|aluno|nome|student|name)$/.test(x));let scoreIdx=header.findIndex(x=>/(acertos|nota|pontos|score|correct|resultado)/.test(x));let start=0;if(nameIdx>=0||scoreIdx>=0){nameIdx=nameIdx<0?0:nameIdx;scoreIdx=scoreIdx<0?Math.min(1,rows[0].length-1):scoreIdx;start=1}else{nameIdx=0;scoreIdx=1}
+let valid=[],bad=[];for(let i=start;i<rows.length;i++){let r=rows[i],name=r[nameIdx]||'',score=r[scoreIdx]??'';if(name&&score!==''&&Number.isFinite(Number(String(score).replace(',','.')))){valid.push({name,score:String(score).replace(',','.'),line:i+1})}else bad.push({name:name||'(linha sem nome)',score:score||'—',line:i+1})}return {all:rows.length-start,valid,bad}}
+function render(){ $('countAll').textContent=records.all||0;$('countValid').textContent=records.valid?.length||0;$('countSkip').textContent=records.bad?.length||0;let el=$('preview');if(!records.valid?.length){el.className='empty';el.textContent='Nenhum registro válido encontrado. Verifique as colunas e tente novamente.';return}el.className='tablewrap';let t=document.createElement('table');let thead=document.createElement('thead'),tr=document.createElement('tr');['Estudante','Resultado','Linha'].forEach(x=>{let th=document.createElement('th');th.textContent=x;tr.append(th)});thead.append(tr);t.append(thead);let tb=document.createElement('tbody');records.valid.slice(0,150).forEach(r=>{let tr=document.createElement('tr');[r.name,r.score,r.line].forEach(v=>{let td=document.createElement('td');td.textContent=v;tr.append(td)});tb.append(tr)});t.append(tb);el.replaceChildren(t);if(records.valid.length>150){let p=document.createElement('p');p.className='sub';p.textContent='Exibindo os primeiros 150 registros.';el.append(p)}}
+function analyze(){records=parse($('rawData').value);render();let f=$('feedback');f.className='notice '+(records.valid.length?'ok':'warn');f.textContent=records.valid.length?records.valid.length+' registro(s) válido(s) identificado(s). '+records.bad.length+' linha(s) precisam de revisão.':'Não encontrei registros válidos. Confira se há uma coluna de estudante e outra com acertos/notas.'}
+$('analyze').addEventListener('click',analyze);$('clear').addEventListener('click',()=>{$('rawData').value='';records={all:0,valid:[],bad:[]};render();$('countAll').textContent='0';$('countValid').textContent='0';$('countSkip').textContent='0';$('feedback').className='notice';$('feedback').textContent='Área limpa. Cole ou importe novos resultados.'});
+$('chooseFile').addEventListener('click',()=>$('fileInput').click());$('fileInput').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;if(/\.xlsx?$/.test(f.name)){ $('feedback').className='notice warn';$('feedback').textContent='Para esta primeira versão, exporte a planilha Excel como CSV e importe o CSV. O suporte direto a Excel será adicionado depois.';return}$('rawData').value=await f.text();analyze();e.target.value=''});
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+let deferred;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installState').textContent='Instalável';});window.addEventListener('appinstalled',()=>{$('installState').textContent='Instalado';deferred=null});
+render();
+})();
+</script>
+</body></html>
