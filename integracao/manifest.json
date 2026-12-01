@@ -1,36 +1,24 @@
 {
   "manifest_version": 3,
   "name": "PRAXIS — Conector SIAP",
-  "version": "0.4.4",
-  "description": "Conector em segundo plano entre o aplicativo PRAXIS e as atividades nas colunas A e B do SIAP. Não injeta botões ou painéis no SIAP.",
-  "permissions": [
-    "tabs"
-  ],
+  "version": "0.4.5",
+  "description": "Conector em segundo plano entre o aplicativo PRAXIS e as atividades nas colunas A e B do SIAP. Recupera a aba do SIAP quando necessário e não injeta interface no sistema.",
+  "permissions": ["tabs", "storage"],
   "host_permissions": [
     "https://siap.educacao.go.gov.br/*",
     "https://filemonsk8-commits.github.io/praxis-assistente-pedagogico/*"
   ],
-  "background": {
-    "service_worker": "background.js"
-  },
+  "background": {"service_worker": "background.js"},
   "content_scripts": [
     {
-      "matches": [
-        "https://siap.educacao.go.gov.br/*"
-      ],
-      "js": [
-        "content.js"
-      ],
+      "matches": ["https://siap.educacao.go.gov.br/*"],
+      "js": ["content.js"],
       "run_at": "document_idle",
       "all_frames": false
     },
     {
-      "matches": [
-        "https://filemonsk8-commits.github.io/praxis-assistente-pedagogico/*"
-      ],
-      "js": [
-        "app-bridge.js"
-      ],
+      "matches": ["https://filemonsk8-commits.github.io/praxis-assistente-pedagogico/*"],
+      "js": ["app-bridge.js"],
       "run_at": "document_start",
       "all_frames": false
     }
