@@ -34,17 +34,17 @@ label.field-label{display:block;color:#d8e4f4;font-size:12px;font-weight:700;mar
 <div class="connection warn" id="connection"><i class="dot"></i><div><strong id="connectionTitle">Aguardando conexão com o SIAP</strong><span id="connectionText">O SIAP precisa estar aberto e autenticado no mesmo navegador, mas você poderá continuar trabalhando pela janela do PRAXIS.</span></div></div>
 <section class="grid">
 <div class="card">
-<h3>Preparar lançamento</h3><p class="sub">Cole uma nota por linha, mantendo exatamente a ordem em que os alunos aparecem no SIAP.</p>
+<h3>Preparar lançamento</h3><p class="sub">Cole uma nota por linha, mantendo exatamente a ordem em que os alunos aparecem no SIAP. Os estudantes transferidos serão identificados e preservados automaticamente.</p>
 <label class="field-label" for="columnSelect">Coluna de destino</label><select id="columnSelect" disabled><option value="">Aguardando leitura do SIAP</option></select>
 <div class="actions"><button class="btn" id="refreshSiap" type="button">Atualizar leitura do SIAP</button></div>
 <label class="field-label" for="notesInput">Notas das atividades</label><textarea id="notesInput" spellcheck="false" placeholder="Cole uma nota por aluno, nesta ordem:&#10;10,0&#10;8,5&#10;7,0&#10;..." disabled></textarea>
-<p class="hint">Não exclua a linha de um aluno que esteja sem campo editável. Deixe a posição vazia para preservar a sequência.</p>
+<p class="hint">Não exclua posições. Mantenha uma linha por estudante; posições de alunos transferidos ou sem campo serão preservadas e não receberão nota.</p>
 <div class="actions"><button class="btn" id="validateBtn" disabled>Conferir sequência</button><button class="btn primary" id="applyBtn" disabled>Lançar atividades</button><button class="btn" id="clearBtn">Limpar notas</button></div>
 <div class="status" id="actionStatus">A leitura da turma aparecerá aqui quando o conector localizar a sessão do SIAP em segundo plano.</div>
 </div>
 <aside class="card">
 <h3>Resumo da turma</h3><p class="sub">Dados identificados na tela atual do SIAP.</p>
-<div class="metrics"><div class="metric"><strong id="mStudents">—</strong><span>Posições na turma</span></div><div class="metric"><strong id="mFields">—</strong><span>Campos editáveis</span></div><div class="metric"><strong id="mSkipped">—</strong><span>Sem campo</span></div><div class="metric"><strong id="mColumns">—</strong><span>Colunas detectadas</span></div></div>
+<div class="metrics"><div class="metric"><strong id="mStudents">—</strong><span>Posições na turma</span></div><div class="metric"><strong id="mFields">—</strong><span>Campos editáveis</span></div><div class="metric"><strong id="mSkipped">—</strong><span>Preservados</span></div><div class="metric"><strong id="mColumns">—</strong><span>Colunas detectadas</span></div></div>
 <div class="status warn">O PRAXIS atua somente nas atividades das colunas A e B. Não altera frequência, transferência ou outras notas. Após cada campo, aciona a mudança de foco para o SIAP executar seu salvamento automático.</div>
 </aside>
 </section>
@@ -67,7 +67,7 @@ function renderPreview(){
  const t=document.createElement('table'),thd=document.createElement('thead'),hr=document.createElement('tr');
  ['Posição','Aluno / identificação na tela','Campo','Valor atual'].forEach((v,i)=>{const th=document.createElement('th');th.textContent=v;if(i===0)th.className='num';hr.append(th)});
  thd.append(hr);t.append(thd);const body=document.createElement('tbody');
- c.rows.forEach(r=>{const tr=document.createElement('tr'),p=document.createElement('td'),n=document.createElement('td'),s=document.createElement('td'),v=document.createElement('td');p.className='num';p.textContent=r.position;n.textContent=r.label||'(sem texto identificador)';const pill=document.createElement('span');pill.className='pill '+(r.action==='WRITE'?'ready':r.action==='SKIP'?'skip':'error');pill.textContent=r.action==='WRITE'?'Editável':r.action==='SKIP'?'Sem campo':'Revisar';s.append(pill);v.textContent=r.currentValue||'—';tr.append(p,n,s,v);body.append(tr)});
+ c.rows.forEach(r=>{const tr=document.createElement('tr'),p=document.createElement('td'),n=document.createElement('td'),s=document.createElement('td'),v=document.createElement('td');p.className='num';p.textContent=r.position;n.textContent=r.label||'(nome não identificado)';const pill=document.createElement('span');pill.className='pill '+(r.action==='WRITE'?'ready':r.action==='SKIP'?'skip':'error');pill.textContent=r.situation==='T'?'Transferido':r.action==='WRITE'?'Editável':r.action==='SKIP'?'Preservado':'Revisar';s.append(pill);v.textContent=r.currentValue||'—';tr.append(p,n,s,v);body.append(tr)});
  t.append(body);host.replaceChildren(t)
 }
 function renderColumn(){
