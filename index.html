@@ -113,6 +113,7 @@ $('refreshSiap').addEventListener('click',()=>{validation=null;buttons();status(
 $('clearBtn').addEventListener('click',()=>{$('notesInput').value='';validation=null;buttons();status('','Caixa de notas limpa. As notas já registradas no SIAP não foram alteradas.')});
 window.addEventListener('message',event=>{
  if(event.origin!==location.origin||event.source!==window)return;const m=event.data;if(!m||m.source!==BRIDGE_SOURCE)return;bridgeAnswered=true;if(handshakeTimer){clearInterval(handshakeTimer);handshakeTimer=null;}
+ if(m.type==='BRIDGE_PRESENT'){connection('warn','Conector detectado — procurando SIAP','A extensão PRAXIS está ativa nesta janela. Aguardando resposta da aba do SIAP.');status('','Conector detectado. Localizando a tela de atividades do SIAP…')}
  if(m.type==='SIAP_SNAPSHOT'){
   validation=null;applying=false;snapshot=m.payload||null;selectedIndex=0;
   if(!snapshot?.columns?.length){connection('warn','Conectado, mas nenhuma coluna identificada','Abra a tela de edição das atividades no SIAP e atualize a leitura.');renderColumns();status('warn','Não encontrei listas .listaDeNotas visíveis nesta tela.');return}
