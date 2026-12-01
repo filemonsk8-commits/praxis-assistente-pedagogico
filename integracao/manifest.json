@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "PRAXIS — Conector SIAP",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Conector em segundo plano entre o aplicativo PRAXIS e as atividades nas colunas A e B do SIAP. Não injeta botões ou painéis no SIAP.",
   "permissions": [
     "tabs"
