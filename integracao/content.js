@@ -6,23 +6,20 @@ function textOf(el){return(el&&(el.innerText||el.textContent)||'').replace(/\s+/
 function studentLabel(item){
  const input=item?.querySelector('input.seeTextField,input[type="text"]');
  if(!input)return textOf(item);
+ let node=input;
+ for(let depth=0;node&&depth<9;depth++,node=node.parentElement){
+  const fields=node.querySelectorAll?.('input.seeTextField,input[type="text"]');
+  if(!fields||fields.length!==1)continue;
+  const value=textOf(node);
+  if(!value)continue;
+  const normalized=value.replace(/\\b\\d{1,2}[,.]\\d{1,2}\\b/g,' ').replace(/\\s+/g,' ').trim();
+  if(normalized.length>=4&&normalized.length<=300)return normalized.slice(0,250);
+ }
  const row=input.closest('tr');
  if(row){
-  const cells=[...row.querySelectorAll('th,td')];
-  const inputCell=input.closest('td,th');
-  const inputIndex=cells.indexOf(inputCell);
-  const candidates=cells.slice(0,inputIndex<0?cells.length:inputIndex)
-   .map(cell=>textOf(cell)).filter(Boolean);
-  if(candidates.length)return candidates.join(' ').slice(0,250);
-  const rowText=textOf(row);
-  if(rowText)return rowText.slice(0,250);
- }
- let node=item;
- for(let depth=0;node&&depth<5;depth++,node=node.parentElement){
-  const fields=node.querySelectorAll('input.seeTextField,input[type="text"]');
-  if(fields.length!==1)continue;
-  const parts=[...node.children].filter(child=>!child.contains(input)).map(textOf).filter(Boolean);
-  if(parts.length)return parts.join(' ').slice(0,250);
+  const cells=[...row.querySelectorAll('th,td')],inputCell=input.closest('td,th'),index=cells.indexOf(inputCell);
+  const before=cells.slice(0,index<0?cells.length:index).map(textOf).filter(Boolean);
+  if(before.length)return before.join(' ').slice(0,250);
  }
  return textOf(item);
 }
