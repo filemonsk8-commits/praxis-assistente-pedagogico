@@ -27,7 +27,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1100px
 <div id="feedback" class="notice">Os dados são processados localmente nesta página. Nada é enviado para um servidor.</div></div>
 <div class="card"><h3>Resumo da importação</h3><p class="sub">A leitura inicial identifica nomes e valores numéricos.</p>
 <div class="metrics"><div class="metric"><strong id="countAll">0</strong><span>Linhas lidas</span></div><div class="metric"><strong id="countValid">0</strong><span>Registros válidos</span></div><div class="metric"><strong id="countSkip">0</strong><span>Para revisar</span></div></div>
-<div class="notice warn" style="margin-top:16px">A integração com a página autenticada do SIAP será implementada e testada na próxima etapa. Esta versão ainda não preenche nem salva notas no SIAP.</div></div>
+<div id="siapBridgeInfo" class="notice warn" style="margin-top:16px">Conector SIAP em preparação. Quando o PRAXIS for aberto pelo botão do conector dentro do SIAP, esta área mostrará a leitura local da tela. O PRAXIS não altera campos nem salva notas automaticamente.</div><div id="siapBridgePreview" class="sub" style="margin-top:12px;white-space:pre-wrap">Aguardando conexão com o SIAP.</div><div class="actions"><button class="btn" id="refreshSiap">Atualizar leitura do SIAP</button></div></div>
 </section>
 <section class="card" style="margin-top:18px"><h3>Prévia dos estudantes</h3><p class="sub">Confira como os dados foram interpretados antes de avançarmos para a integração.</p><div id="preview" class="empty">Nenhum resultado importado ainda.</div></section>
 <footer class="foot">PRAXIS · Projeto em desenvolvimento · O salvamento oficial continuará sob responsabilidade do professor.</footer>
@@ -45,6 +45,52 @@ $('analyze').addEventListener('click',analyze);$('clear').addEventListener('clic
 $('chooseFile').addEventListener('click',()=>$('fileInput').click());$('fileInput').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;if(/\.xlsx?$/.test(f.name)){ $('feedback').className='notice warn';$('feedback').textContent='Para esta primeira versão, exporte a planilha Excel como CSV e importe o CSV. O suporte direto a Excel será adicionado depois.';return}$('rawData').value=await f.text();analyze();e.target.value=''});
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 let deferred;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installState').textContent='Instalável';});window.addEventListener('appinstalled',()=>{$('installState').textContent='Instalado';deferred=null});
+
+const SIAP_ORIGIN = 'https://siap.educacao.go.gov.br';
+const bridgeInfo = $('siapBridgeInfo');
+const bridgePreview = $('siapBridgePreview');
+const refreshSiap = $('refreshSiap');
+
+function requestSiapSnapshot() {
+  if (window.parent === window) {
+    bridgeInfo.textContent = 'Abra o PRAXIS pelo botão do conector dentro da página do SIAP para iniciar a leitura.';
+    bridgeInfo.className = 'notice warn';
+    return;
+  }
+  window.parent.postMessage({source:'PRAXIS_APP', type:'REQUEST_SIAP_SNAPSHOT'}, SIAP_ORIGIN);
+}
+refreshSiap.addEventListener('click', requestSiapSnapshot);
+if (window.parent === window) refreshSiap.style.display = 'none';
+
+window.addEventListener('message', event => {
+  if (event.origin !== SIAP_ORIGIN || event.source !== window.parent) return;
+  const message = event.data;
+  if (!message || message.source !== 'PRAXIS_BRIDGE' || message.type !== 'SIAP_SNAPSHOT') return;
+  const data = message.payload || {};
+  bridgeInfo.className = 'notice ok';
+  bridgeInfo.textContent = 'Conectado à tela do SIAP em modo de leitura. Nenhum campo foi alterado e nenhuma nota foi salva.';
+  const lines = [
+    'Tela identificada: ' + (data.pageType || 'não identificada'),
+    'Título: ' + (data.title || 'não informado'),
+    'Tabelas: ' + (data.tableCount ?? 0),
+    'Linhas com controles: ' + ((data.rows || []).length),
+    'Campos editáveis detectados: ' + (data.editableTextCount ?? 0),
+    'Caixas de frequência/opções: ' + (data.checkboxCount ?? 0),
+    '',
+    'Prévia das linhas encontradas:'
+  ];
+  (data.rows || []).slice(0, 8).forEach((row, index) => {
+    lines.push((index + 1) + '. ' + (row.text || '(linha sem texto)').slice(0, 180));
+  });
+  if (!(data.rows || []).length) lines.push('Nenhuma linha de tabela com controles foi identificada nesta tela.');
+  bridgePreview.textContent = lines.join('\n');
+});
+
+if (window.parent !== window) {
+  bridgeInfo.textContent = 'Conector carregado. Solicitando leitura da página do SIAP…';
+  requestSiapSnapshot();
+}
+
 render();
 })();
 </script>
