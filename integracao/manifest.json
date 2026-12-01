@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "PRAXIS — Conector SIAP",
+  "version": "0.1.0",
+  "description": "Conecta o PRAXIS à página do SIAP para leitura local de turma, estudantes e campos disponíveis.",
+  "content_scripts": [
+    {
+      "matches": ["https://siap.educacao.go.gov.br/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ]
+}
