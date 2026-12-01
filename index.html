@@ -3,95 +3,124 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101a35">
-<meta name="description" content="PRAXIS — assistente pedagógico para organizar avaliações e preparar lançamentos no SIAP.">
+<meta name="theme-color" content="#0c1730">
+<meta name="description" content="PRAXIS — aplicativo independente para preparar o lançamento das atividades dos estudantes nas colunas A e B do SIAP.">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./assets/praxis-icon.svg" type="image/svg+xml">
-<title>PRAXIS — Assistente Pedagógico</title>
+<title>PRAXIS — Atividades no SIAP</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1224;--panel:#121d35;--panel2:#192744;--line:#293956;--text:#f3f6fc;--muted:#a7b5cb;--blue:#4d8dff;--cyan:#56d5df;--green:#43c78b;--orange:#ffbf69}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#1b3159 0,transparent 40%),var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
-button,input,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1100px;margin:auto;padding:22px 18px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px}.brand{display:flex;align-items:center;gap:13px}.brand img{width:52px;height:52px}.brand h1{font-size:25px;letter-spacing:.12em;margin:0}.brand p{margin:0;color:var(--muted);font-size:13px}.status{border:1px solid #31517b;background:#142b4c;color:#bcd6ff;padding:7px 12px;border-radius:99px;font-size:12px}
-.hero{padding:28px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(120deg,#182b4b,#111d34 70%);box-shadow:0 18px 50px #0003}.eyebrow{color:var(--cyan);font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}.hero h2{font-size:clamp(27px,5vw,42px);line-height:1.12;margin:9px 0}.hero p{max-width:680px;color:var(--muted);margin:0}.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;margin-top:18px}.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px;min-width:0}.card h3{margin:0 0 5px;font-size:19px}.sub{color:var(--muted);font-size:13px;margin:0 0 17px}.drop{display:block;border:1px dashed #49658c;border-radius:15px;padding:18px;background:#0d1930}.drop textarea{width:100%;min-height:190px;resize:vertical;border:0;outline:0;background:transparent;color:var(--text);font:14px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}.drop textarea::placeholder{color:#71839e}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:11px 16px;border-radius:12px;font-weight:650}.btn.primary{background:linear-gradient(100deg,#3479ee,#2460ce);border-color:#4c8fff}.btn:disabled{opacity:.45;cursor:not-allowed}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.metric{padding:15px 12px;border:1px solid var(--line);border-radius:14px;background:#0e1930}.metric strong{display:block;font-size:27px}.metric span{font-size:12px;color:var(--muted)}.notice{margin-top:14px;padding:12px 14px;border-radius:12px;background:#182b48;color:#c4d6ef;font-size:13px}.notice.warn{background:#382a19;color:#ffdaa2}.notice.ok{background:#123629;color:#a8f0cf}.tablewrap{overflow:auto;margin-top:16px;border:1px solid var(--line);border-radius:12px}table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}th{color:#b8c9e2;background:#172642}td:last-child,th:last-child{text-align:right}.empty{color:var(--muted);padding:20px;text-align:center}.foot{color:#71829b;font-size:12px;text-align:center;margin-top:28px}.file{display:none}
-@media(max-width:760px){.shell{padding:14px 12px 40px}.top{margin-bottom:18px}.grid{grid-template-columns:1fr}.hero{padding:22px}.card{padding:17px}.brand h1{font-size:22px}.status{font-size:11px}.metrics{gap:7px}.metric{padding:12px 9px}.metric strong{font-size:23px}}
+:root{color-scheme:dark;--bg:#091326;--panel:#111f39;--panel2:#182b4b;--line:#2a4163;--text:#f4f7fc;--muted:#a9b8ce;--blue:#4488ff;--cyan:#55d4df;--green:#40c88c;--amber:#f5bd67;--red:#ff7777}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 10% -8%,#203c69 0,transparent 43%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,textarea,select{font:inherit}button{cursor:pointer}.shell{max-width:1180px;margin:auto;padding:20px 18px 56px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:12px}.brand img{width:48px;height:48px}.brand h1{font-size:23px;line-height:1;margin:0;letter-spacing:.14em}.brand p{font-size:12px;color:var(--muted);margin:5px 0 0}.tag{border:1px solid #36557f;background:#152a49;color:#c8dcfa;border-radius:99px;padding:7px 11px;font-size:11px;font-weight:650}
+.hero{border:1px solid var(--line);border-radius:22px;padding:25px 27px;background:linear-gradient(118deg,#1a3155,#111f38 75%);box-shadow:0 18px 54px #0003}.eyebrow{color:var(--cyan);font-weight:750;font-size:11px;letter-spacing:.16em;text-transform:uppercase}.hero h2{font-size:clamp(26px,4.3vw,39px);line-height:1.12;margin:8px 0 9px}.hero p{margin:0;color:var(--muted);max-width:720px}
+.connection{display:flex;align-items:flex-start;gap:12px;padding:14px 15px;border:1px solid var(--line);border-radius:14px;background:#0d1a31;margin-top:17px}.connection .dot{width:10px;height:10px;border-radius:50%;background:#8c9bb0;flex:none;margin-top:5px;box-shadow:0 0 0 4px #8c9bb01a}.connection.ok .dot{background:var(--green);box-shadow:0 0 0 4px #40c88c1c}.connection.warn .dot{background:var(--amber);box-shadow:0 0 0 4px #f5bd671c}.connection strong{display:block;font-size:13px;margin-bottom:2px}.connection span{display:block;color:var(--muted);font-size:12px;line-height:1.45}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,.75fr);gap:17px;margin-top:17px}.card{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:19px;padding:21px}.card h3{font-size:18px;margin:0 0 4px}.sub{font-size:13px;color:var(--muted);margin:0 0 15px}
+label.field-label{display:block;color:#d8e4f4;font-size:12px;font-weight:700;margin:15px 0 7px}select,textarea{width:100%;border:1px solid #395477;border-radius:12px;background:#0a162b;color:var(--text);outline:none}select{padding:11px 12px}textarea{min-height:235px;resize:vertical;padding:14px;font:14px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}textarea:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #4488ff22}textarea::placeholder{color:#6f839f}.hint{color:var(--muted);font-size:12px;margin:8px 0 0}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 14px;border-radius:11px;font-size:13px;font-weight:700}.btn.primary{border-color:#5594ff;background:linear-gradient(110deg,#347df0,#245dcc)}.btn:disabled{opacity:.42;cursor:not-allowed}
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.metric{background:#0d1a31;border:1px solid var(--line);border-radius:13px;padding:13px}.metric strong{display:block;font-size:25px;line-height:1.15;font-variant-numeric:tabular-nums}.metric span{font-size:11px;color:var(--muted)}
+.status{margin-top:14px;padding:12px 13px;border-radius:12px;background:#182b48;color:#c8d9f1;font-size:12px;line-height:1.5}.status.ok{background:#123528;color:#b0f0d1}.status.warn{background:#3a2d1b;color:#ffdda9}.status.error{background:#3b2028;color:#ffc1c1}
+.preview-card{margin-top:17px}.preview-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.preview{overflow:auto;border:1px solid var(--line);border-radius:12px;margin-top:13px}table{border-collapse:collapse;width:100%;min-width:560px;font-size:12px}th,td{padding:9px 11px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#172b49;color:#c7d8ef;font-size:11px;position:sticky;top:0}td.num,th.num{text-align:center;width:54px}.pill{display:inline-block;border-radius:99px;padding:3px 8px;font-size:10px;font-weight:700;white-space:nowrap}.pill.ready{background:#123c31;color:#a8efcf}.pill.skip{background:#29374c;color:#c2d0e2}.pill.error{background:#48252a;color:#ffc0c0}.empty{color:var(--muted);font-size:13px;text-align:center;padding:22px}.foot{text-align:center;color:#70839e;font-size:11px;margin-top:24px}
+@media(max-width:780px){.shell{padding:13px 11px 40px}.grid{grid-template-columns:1fr}.hero{padding:20px}.card{padding:16px}.top{align-items:flex-start}.brand img{width:42px;height:42px}.brand h1{font-size:21px}.tag{font-size:10px}.preview-head{align-items:flex-start;flex-direction:column}}
 </style>
 </head>
 <body>
 <main class="shell">
-<header class="top"><div class="brand"><img src="./assets/praxis-icon.svg" alt=""><div><h1>PRAXIS</h1><p>Assistente Pedagógico</p></div></div><span class="status" id="installState">Aplicativo web</span></header>
-<section class="hero"><div class="eyebrow">Tecnologia a serviço da educação</div><h2>Suas avaliações,<br>mais organizadas.</h2><p>Importe resultados, organize a relação de estudantes e prepare a conferência dos lançamentos. Uma experiência pensada para computador, tablet e celular.</p></section>
+<header class="top"><div class="brand"><img src="./assets/praxis-icon.svg" alt=""><div><h1>PRAXIS</h1><p>Assistente Pedagógico</p></div></div><span class="tag" id="appState">Aguardando SIAP</span></header>
+<section class="hero"><div class="eyebrow">Tecnologia a serviço da educação</div><h2>Lançamento de atividades<br>nas colunas A e B.</h2><p>Prepare a sequência de notas, confira a correspondência com os alunos e preencha os campos disponíveis no SIAP. O aplicativo abre em uma aba própria. O salvamento oficial permanece sob sua responsabilidade.</p></section>
+<div class="connection warn" id="connection"><i class="dot"></i><div><strong id="connectionTitle">Aguardando conexão com o SIAP</strong><span id="connectionText">Abra o PRAXIS pelo botão do conector dentro do SIAP. O aplicativo será aberto em uma aba separada.</span></div></div>
 <section class="grid">
-<div class="card"><h3>Importar resultados</h3><p class="sub">Cole uma tabela ou carregue um arquivo CSV, TXT ou Excel exportado para CSV.</p>
-<label class="drop"><textarea id="rawData" placeholder="Cole aqui os dados do EvalBee ou de outra planilha…&#10;&#10;Exemplo:&#10;Estudante | ACERTOS&#10;Ana Beatriz | 18&#10;Arthur Marques | 20"></textarea></label>
-<div class="actions"><button class="btn primary" id="analyze">Analisar dados</button><button class="btn" id="chooseFile">Importar arquivo</button><button class="btn" id="clear">Limpar</button><input class="file" id="fileInput" type="file" accept=".csv,.txt,.tsv,.xls,.xlsx"></div>
-<div id="feedback" class="notice">Os dados são processados localmente nesta página. Nada é enviado para um servidor.</div></div>
-<div class="card"><h3>Resumo da importação</h3><p class="sub">A leitura inicial identifica nomes e valores numéricos.</p>
-<div class="metrics"><div class="metric"><strong id="countAll">0</strong><span>Linhas lidas</span></div><div class="metric"><strong id="countValid">0</strong><span>Registros válidos</span></div><div class="metric"><strong id="countSkip">0</strong><span>Para revisar</span></div></div>
-<div id="siapBridgeInfo" class="notice warn" style="margin-top:16px">Conector SIAP em preparação. Quando o PRAXIS for aberto pelo botão do conector dentro do SIAP, esta área mostrará a leitura local da tela. O PRAXIS não altera campos nem salva notas automaticamente.</div><div id="siapBridgePreview" class="sub" style="margin-top:12px;white-space:pre-wrap">Aguardando conexão com o SIAP.</div><div class="actions"><button class="btn" id="refreshSiap">Atualizar leitura do SIAP</button></div></div>
+<div class="card">
+<h3>Preparar lançamento</h3><p class="sub">Cole uma nota por linha, mantendo exatamente a ordem em que os alunos aparecem no SIAP.</p>
+<label class="field-label" for="columnSelect">Coluna de destino</label><select id="columnSelect" disabled><option value="">Aguardando leitura do SIAP</option></select>
+<label class="field-label" for="notesInput">Notas das atividades</label><textarea id="notesInput" spellcheck="false" placeholder="Cole uma nota por aluno, nesta ordem:&#10;10,0&#10;8,5&#10;7,0&#10;..." disabled></textarea>
+<p class="hint">Não exclua a linha de um aluno que esteja sem campo editável. Deixe a posição vazia para preservar a sequência.</p>
+<div class="actions"><button class="btn" id="validateBtn" disabled>Conferir sequência</button><button class="btn primary" id="applyBtn" disabled>Preencher no SIAP</button><button class="btn" id="clearBtn">Limpar notas</button></div>
+<div class="status" id="actionStatus">A leitura da turma aparecerá aqui quando o conector for iniciado no SIAP.</div>
+</div>
+<aside class="card">
+<h3>Resumo da turma</h3><p class="sub">Dados identificados na tela atual do SIAP.</p>
+<div class="metrics"><div class="metric"><strong id="mStudents">—</strong><span>Posições na turma</span></div><div class="metric"><strong id="mFields">—</strong><span>Campos editáveis</span></div><div class="metric"><strong id="mSkipped">—</strong><span>Sem campo</span></div><div class="metric"><strong id="mColumns">—</strong><span>Colunas detectadas</span></div></div>
+<div class="status warn">O PRAXIS preenche somente os campos de atividade. Não marca frequência, não altera situação de transferência e não clica em Salvar.</div>
+</aside>
 </section>
-<section class="card" style="margin-top:18px"><h3>Prévia dos estudantes</h3><p class="sub">Confira como os dados foram interpretados antes de avançarmos para a integração.</p><div id="preview" class="empty">Nenhum resultado importado ainda.</div></section>
-<footer class="foot">PRAXIS · Projeto em desenvolvimento · O salvamento oficial continuará sob responsabilidade do professor.</footer>
+<section class="card preview-card"><div class="preview-head"><div><h3>Conferência dos alunos</h3><p class="sub" style="margin:4px 0 0">A prévia mostra a ordem que será respeitada no preenchimento.</p></div><span class="tag" id="previewColumn">Nenhuma coluna selecionada</span></div><div class="preview" id="preview"><div class="empty">Conecte-se ao SIAP para visualizar os alunos e os campos da coluna.</div></div></section>
+<footer class="foot">PRAXIS · Aplicativo web independente · O professor continua responsável pelo salvamento oficial no SIAP.</footer>
 </main>
 <script>
 (()=>{'use strict';
-const $=id=>document.getElementById(id);let records=[];
-function normalize(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()}
-function splitLine(line){let sep=['\t',';','|',','].sort((a,b)=>line.split(b).length-line.split(a).length)[0];return line.split(sep).map(x=>x.trim().replace(/^["']|["']$/g,''))}
-function parse(text){let lines=text.replace(/^\uFEFF/,'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(!lines.length)return {all:0,valid:[],bad:[]};let rows=lines.map(splitLine);let header=rows[0].map(normalize);let nameIdx=header.findIndex(x=>/^(estudante|aluno|nome|student|name)$/.test(x));let scoreIdx=header.findIndex(x=>/(acertos|nota|pontos|score|correct|resultado)/.test(x));let start=0;if(nameIdx>=0||scoreIdx>=0){nameIdx=nameIdx<0?0:nameIdx;scoreIdx=scoreIdx<0?Math.min(1,rows[0].length-1):scoreIdx;start=1}else{nameIdx=0;scoreIdx=1}
-let valid=[],bad=[];for(let i=start;i<rows.length;i++){let r=rows[i],name=r[nameIdx]||'',score=r[scoreIdx]??'';if(name&&score!==''&&Number.isFinite(Number(String(score).replace(',','.')))){valid.push({name,score:String(score).replace(',','.'),line:i+1})}else bad.push({name:name||'(linha sem nome)',score:score||'—',line:i+1})}return {all:rows.length-start,valid,bad}}
-function render(){ $('countAll').textContent=records.all||0;$('countValid').textContent=records.valid?.length||0;$('countSkip').textContent=records.bad?.length||0;let el=$('preview');if(!records.valid?.length){el.className='empty';el.textContent='Nenhum registro válido encontrado. Verifique as colunas e tente novamente.';return}el.className='tablewrap';let t=document.createElement('table');let thead=document.createElement('thead'),tr=document.createElement('tr');['Estudante','Resultado','Linha'].forEach(x=>{let th=document.createElement('th');th.textContent=x;tr.append(th)});thead.append(tr);t.append(thead);let tb=document.createElement('tbody');records.valid.slice(0,150).forEach(r=>{let tr=document.createElement('tr');[r.name,r.score,r.line].forEach(v=>{let td=document.createElement('td');td.textContent=v;tr.append(td)});tb.append(tr)});t.append(tb);el.replaceChildren(t);if(records.valid.length>150){let p=document.createElement('p');p.className='sub';p.textContent='Exibindo os primeiros 150 registros.';el.append(p)}}
-function analyze(){records=parse($('rawData').value);render();let f=$('feedback');f.className='notice '+(records.valid.length?'ok':'warn');f.textContent=records.valid.length?records.valid.length+' registro(s) válido(s) identificado(s). '+records.bad.length+' linha(s) precisam de revisão.':'Não encontrei registros válidos. Confira se há uma coluna de estudante e outra com acertos/notas.'}
-$('analyze').addEventListener('click',analyze);$('clear').addEventListener('click',()=>{$('rawData').value='';records={all:0,valid:[],bad:[]};render();$('countAll').textContent='0';$('countValid').textContent='0';$('countSkip').textContent='0';$('feedback').className='notice';$('feedback').textContent='Área limpa. Cole ou importe novos resultados.'});
-$('chooseFile').addEventListener('click',()=>$('fileInput').click());$('fileInput').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;if(/\.xlsx?$/.test(f.name)){ $('feedback').className='notice warn';$('feedback').textContent='Para esta primeira versão, exporte a planilha Excel como CSV e importe o CSV. O suporte direto a Excel será adicionado depois.';return}$('rawData').value=await f.text();analyze();e.target.value=''});
-if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
-let deferred;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installState').textContent='Instalável';});window.addEventListener('appinstalled',()=>{$('installState').textContent='Instalado';deferred=null});
-
-const SIAP_ORIGIN = 'https://siap.educacao.go.gov.br';
-const bridgeInfo = $('siapBridgeInfo');
-const bridgePreview = $('siapBridgePreview');
-const refreshSiap = $('refreshSiap');
-
-function requestSiapSnapshot() {
-  if (window.parent === window) {
-    bridgeInfo.textContent = 'Abra o PRAXIS pelo botão do conector dentro da página do SIAP para iniciar a leitura.';
-    bridgeInfo.className = 'notice warn';
-    return;
-  }
-  window.parent.postMessage({source:'PRAXIS_APP', type:'REQUEST_SIAP_SNAPSHOT'}, SIAP_ORIGIN);
+const SIAP_ORIGIN='https://siap.educacao.go.gov.br', APP_SOURCE='PRAXIS_APP', BRIDGE_SOURCE='PRAXIS_BRIDGE';
+const $=id=>document.getElementById(id);
+let snapshot=null, selectedIndex=-1, validation=null, applying=false;
+function connection(kind,title,message){$('connection').className='connection '+kind;$('connectionTitle').textContent=title;$('connectionText').textContent=message;$('appState').textContent=kind==='ok'?'Conectado ao SIAP':kind==='error'?'Falha na conexão':'Aguardando SIAP'}
+function status(kind,message){$('actionStatus').className='status'+(kind?' '+kind:'');$('actionStatus').textContent=message}
+function send(type,payload={}){if(!window.opener||window.opener.closed){connection('warn','Conector não encontrado','Feche esta aba e abra o PRAXIS pelo botão que aparece dentro do SIAP.');return false}window.opener.postMessage({source:APP_SOURCE,type,payload},SIAP_ORIGIN);return true}
+function col(){return snapshot&&selectedIndex>=0?snapshot.columns?.[selectedIndex]||null:null}
+function colName(i){return 'Coluna '+String.fromCharCode(65+i)}
+function renderPreview(){
+ const c=col(),host=$('preview');
+ if(!c){host.innerHTML='<div class="empty">Conecte-se ao SIAP para visualizar os alunos e os campos da coluna.</div>';return}
+ const t=document.createElement('table'),thd=document.createElement('thead'),hr=document.createElement('tr');
+ ['Posição','Aluno / identificação na tela','Campo','Valor atual'].forEach((v,i)=>{const th=document.createElement('th');th.textContent=v;if(i===0)th.className='num';hr.append(th)});
+ thd.append(hr);t.append(thd);const body=document.createElement('tbody');
+ c.rows.forEach(r=>{const tr=document.createElement('tr'),p=document.createElement('td'),n=document.createElement('td'),s=document.createElement('td'),v=document.createElement('td');p.className='num';p.textContent=r.position;n.textContent=r.label||'(sem texto identificador)';const pill=document.createElement('span');pill.className='pill '+(r.action==='WRITE'?'ready':r.action==='SKIP'?'skip':'error');pill.textContent=r.action==='WRITE'?'Editável':r.action==='SKIP'?'Sem campo':'Revisar';s.append(pill);v.textContent=r.currentValue||'—';tr.append(p,n,s,v);body.append(tr)});
+ t.append(body);host.replaceChildren(t)
 }
-refreshSiap.addEventListener('click', requestSiapSnapshot);
-if (window.parent === window) refreshSiap.style.display = 'none';
-
-window.addEventListener('message', event => {
-  if (event.origin !== SIAP_ORIGIN || event.source !== window.parent) return;
-  const message = event.data;
-  if (!message || message.source !== 'PRAXIS_BRIDGE' || message.type !== 'SIAP_SNAPSHOT') return;
-  const data = message.payload || {};
-  bridgeInfo.className = 'notice ok';
-  bridgeInfo.textContent = 'Conectado à tela do SIAP em modo de leitura. Nenhum campo foi alterado e nenhuma nota foi salva.';
-  const lines = [
-    'Tela identificada: ' + (data.pageType || 'não identificada'),
-    'Título: ' + (data.title || 'não informado'),
-    'Tabelas: ' + (data.tableCount ?? 0),
-    'Linhas com controles: ' + ((data.rows || []).length),
-    'Campos editáveis detectados: ' + (data.editableTextCount ?? 0),
-    'Caixas de frequência/opções: ' + (data.checkboxCount ?? 0),
-    '',
-    'Prévia das linhas encontradas:'
-  ];
-  (data.rows || []).slice(0, 8).forEach((row, index) => {
-    lines.push((index + 1) + '. ' + (row.text || '(linha sem texto)').slice(0, 180));
-  });
-  if (!(data.rows || []).length) lines.push('Nenhuma linha de tabela com controles foi identificada nesta tela.');
-  bridgePreview.textContent = lines.join('\n');
+function renderColumn(){
+ const c=col(),select=$('columnSelect');
+ if(!c){$('mStudents').textContent='—';$('mFields').textContent='—';$('mSkipped').textContent='—';$('previewColumn').textContent='Nenhuma coluna selecionada';renderPreview();return}
+ $('mStudents').textContent=c.totalRows;$('mFields').textContent=c.editableCount;$('mSkipped').textContent=c.skipCount;$('previewColumn').textContent=colName(selectedIndex);renderPreview()
+}
+function renderColumns(){
+ const select=$('columnSelect');select.replaceChildren();const cols=snapshot?.columns||[];
+ if(!cols.length){select.add(new Option('Nenhuma coluna encontrada',''));select.disabled=true;$('notesInput').disabled=true;$('validateBtn').disabled=true;selectedIndex=-1;renderColumn();$('mColumns').textContent='0';return}
+ cols.forEach((c,i)=>select.add(new Option(colName(i)+' — '+c.totalRows+' alunos / '+c.editableCount+' campos'+(c.errors.length?' / revisar':''),String(i))));
+ selectedIndex=Math.min(Math.max(selectedIndex,0),cols.length-1);select.value=String(selectedIndex);select.disabled=false;$('notesInput').disabled=false;$('validateBtn').disabled=false;$('mColumns').textContent=cols.length;renderColumn()
+}
+function parseNotes(){
+ const c=col();if(!c)return{error:'Nenhuma coluna do SIAP está selecionada.'};
+ if(c.errors?.length)return{error:'A coluna contém posições que precisam de revisão no SIAP. Nenhum campo será preenchido.'};
+ let notes=String($('notesInput').value).replace(/\r\n?/g,'\n').split('\n');
+ while(notes.length>c.totalRows&&notes[notes.length-1].trim()==='')notes.pop();
+ if(notes.length!==c.totalRows)return{error:'A turma possui '+c.totalRows+' posições, mas foram recebidas '+notes.length+' linhas. Mantenha uma linha para cada posição, inclusive as sem campo.'};
+ notes=notes.map(v=>v.trim());
+ const missing=c.rows.filter(r=>r.action==='WRITE'&&notes[r.position-1]==='');
+ if(missing.length)return{error:'Há notas vazias em posições com campo editável: '+missing.map(r=>r.position).join(', ')+'.'};
+ return{notes,col:c,overwrite:c.rows.filter(r=>r.action==='WRITE'&&r.currentValue!==''),skippedWithValue:c.rows.filter(r=>r.action==='SKIP'&&notes[r.position-1]!=='')}
+}
+function buttons(){$('applyBtn').disabled=applying||!snapshot||!col()||!validation||!!validation.error}
+function validate(){
+ validation=parseNotes();
+ if(validation.error){status('error',validation.error);buttons();return false}
+ const d=validation;let msg=d.col.totalRows+' linhas conferidas: '+d.col.editableCount+' campos serão preenchidos e '+d.col.skipCount+' posições serão puladas.';
+ if(d.skippedWithValue.length)msg+=' Valores informados em '+d.skippedWithValue.length+' posição(ões) sem campo serão ignorados.';
+ if(d.overwrite.length)msg+=' Atenção: '+d.overwrite.length+' campo(s) já possuem valor e poderão ser substituídos.';
+ status('ok',msg);buttons();return true
+}
+function apply(){
+ if(!validate())return;const d=validation;
+ if(d.overwrite.length&&!window.confirm('Atenção: '+d.overwrite.length+' campo(s) já possuem valor na '+colName(selectedIndex)+'. Deseja substituí-los?'))return;
+ applying=true;buttons();status('','Enviando a sequência ao conector do SIAP…');
+ if(!send('APPLY_COLUMN',{columnIndex:selectedIndex,notes:d.notes,fingerprint:d.col.fingerprint,allowOverwrite:d.overwrite.length>0})){applying=false;buttons()}
+}
+$('columnSelect').addEventListener('change',e=>{selectedIndex=Number(e.target.value);validation=null;renderColumn();status('','Coluna alterada. Confira a sequência antes de preencher.');buttons()});
+$('notesInput').addEventListener('input',()=>{validation=null;buttons()});
+$('validateBtn').addEventListener('click',validate);$('applyBtn').addEventListener('click',apply);
+$('clearBtn').addEventListener('click',()=>{$('notesInput').value='';validation=null;buttons();status('','Caixa de notas limpa. As notas já registradas no SIAP não foram alteradas.')});
+window.addEventListener('message',event=>{
+ if(event.origin!==SIAP_ORIGIN||event.source!==window.opener)return;const m=event.data;if(!m||m.source!==BRIDGE_SOURCE)return;
+ if(m.type==='SIAP_SNAPSHOT'){
+  snapshot=m.payload||null;selectedIndex=0;
+  if(!snapshot?.columns?.length){connection('warn','Conectado, mas nenhuma coluna identificada','Abra a tela de edição das atividades no SIAP e atualize a leitura.');renderColumns();status('warn','Não encontrei listas .listaDeNotas visíveis nesta tela.');return}
+  connection('ok','PRAXIS conectado ao SIAP','Tela: '+(snapshot.pageType||'SIAP')+'. Leitura atualizada às '+new Date(snapshot.capturedAt).toLocaleTimeString('pt-BR')+'.');
+  renderColumns();status('', 'Selecione a coluna A ou B, cole as notas na ordem do SIAP e clique em Conferir sequência.')
+ }
+ if(m.type==='APPLY_RESULT'){applying=false;buttons();const r=m.payload||{};if(r.ok){status('ok',r.message+' O PRAXIS não acionou Salvar. Confira os campos e faça o salvamento oficial no SIAP.');send('REQUEST_SIAP_SNAPSHOT')}else status('error',r.message||'Não foi possível preencher os campos.')}
+ if(m.type==='BRIDGE_ERROR'){applying=false;buttons();status('error',m.payload?.message||'O conector informou um erro.')}
 });
-
-if (window.parent !== window) {
-  bridgeInfo.textContent = 'Conector carregado. Solicitando leitura da página do SIAP…';
-  requestSiapSnapshot();
-}
-
-render();
+if(window.opener&&!window.opener.closed){connection('warn','Conector encontrado','Solicitando a leitura das colunas de atividades…');send('PRAXIS_READY')}
+else{connection('warn','Abra pelo SIAP','Use o botão PRAXIS dentro do SIAP para abrir este aplicativo em uma aba separada.');$('columnSelect').disabled=true;$('notesInput').disabled=true;$('validateBtn').disabled=true;$('applyBtn').disabled=true}
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 })();
 </script>
 </body></html>
