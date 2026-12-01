@@ -33,6 +33,7 @@ label.field-label{display:block;color:#d8e4f4;font-size:12px;font-weight:700;mar
 <div class="card">
 <h3>Preparar lançamento</h3><p class="sub">Cole uma nota por linha, mantendo exatamente a ordem em que os alunos aparecem no SIAP.</p>
 <label class="field-label" for="columnSelect">Coluna de destino</label><select id="columnSelect" disabled><option value="">Aguardando leitura do SIAP</option></select>
+<div class="actions"><button class="btn" id="refreshSiap" type="button">Atualizar leitura do SIAP</button></div>
 <label class="field-label" for="notesInput">Notas das atividades</label><textarea id="notesInput" spellcheck="false" placeholder="Cole uma nota por aluno, nesta ordem:&#10;10,0&#10;8,5&#10;7,0&#10;..." disabled></textarea>
 <p class="hint">Não exclua a linha de um aluno que esteja sem campo editável. Deixe a posição vazia para preservar a sequência.</p>
 <div class="actions"><button class="btn" id="validateBtn" disabled>Conferir sequência</button><button class="btn primary" id="applyBtn" disabled>Preencher no SIAP</button><button class="btn" id="clearBtn">Limpar notas</button></div>
@@ -79,7 +80,7 @@ function renderColumns(){
 }
 function parseNotes(){
  const c=col();if(!c)return{error:'Nenhuma coluna do SIAP está selecionada.'};
- if(c.errors?.length)return{error:'A coluna contém posições que precisam de revisão no SIAP. Nenhum campo será preenchido.'};
+ if(c.errors?.length)return{error:'A coluna contém posições que precisam de revisão: '+c.errors.map(e=>'posição '+e.position+' ('+e.reason+')').join('; ')+'. Nenhum campo será preenchido.'};
  let notes=String($('notesInput').value).replace(/\r\n?/g,'\n').split('\n');
  while(notes.length>c.totalRows&&notes[notes.length-1].trim()==='')notes.pop();
  if(notes.length!==c.totalRows)return{error:'A turma possui '+c.totalRows+' posições, mas foram recebidas '+notes.length+' linhas. Mantenha uma linha para cada posição, inclusive as sem campo.'};
@@ -105,12 +106,12 @@ function apply(){
 }
 $('columnSelect').addEventListener('change',e=>{selectedIndex=Number(e.target.value);validation=null;renderColumn();status('','Coluna alterada. Confira a sequência antes de preencher.');buttons()});
 $('notesInput').addEventListener('input',()=>{validation=null;buttons()});
-$('validateBtn').addEventListener('click',validate);$('applyBtn').addEventListener('click',apply);
+$('refreshSiap').addEventListener('click',()=>{validation=null;buttons();status('','Atualizando a leitura da tela do SIAP…');send('REQUEST_SIAP_SNAPSHOT')});$('validateBtn').addEventListener('click',validate);$('applyBtn').addEventListener('click',apply);
 $('clearBtn').addEventListener('click',()=>{$('notesInput').value='';validation=null;buttons();status('','Caixa de notas limpa. As notas já registradas no SIAP não foram alteradas.')});
 window.addEventListener('message',event=>{
  if(event.origin!==SIAP_ORIGIN||event.source!==window.opener)return;const m=event.data;if(!m||m.source!==BRIDGE_SOURCE)return;
  if(m.type==='SIAP_SNAPSHOT'){
-  snapshot=m.payload||null;selectedIndex=0;
+  validation=null;applying=false;snapshot=m.payload||null;selectedIndex=0;
   if(!snapshot?.columns?.length){connection('warn','Conectado, mas nenhuma coluna identificada','Abra a tela de edição das atividades no SIAP e atualize a leitura.');renderColumns();status('warn','Não encontrei listas .listaDeNotas visíveis nesta tela.');return}
   connection('ok','PRAXIS conectado ao SIAP','Tela: '+(snapshot.pageType||'SIAP')+'. Leitura atualizada às '+new Date(snapshot.capturedAt).toLocaleTimeString('pt-BR')+'.');
   renderColumns();status('', 'Selecione a coluna A ou B, cole as notas na ordem do SIAP e clique em Conferir sequência.')
