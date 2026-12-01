@@ -44,6 +44,7 @@ function readColumns(){
     const row={position,matricula,label:student?.name||'',situation:student?.situation||'',action:'ERROR',inputCount:all.length,editableCount:edit.length,currentValue:all.length===1?String(all[0].value||'').trim():'',inactive:isInactive,reason:''};
     if(!matricula){row.reason='Campo de nota sem matrícula';errors.push({position,reason:row.reason})}
     else if(!student){row.reason='Matrícula não encontrada na lista de estudantes';errors.push({position,reason:row.reason})}
+    else if(!['N','T'].includes(student.situation)){row.reason='Situação da matrícula não reconhecida pelo PRAXIS';errors.push({position,reason:row.reason})}
     else if(all.length===0){row.action='SKIP';row.reason='Sem campo de nota'}
     else if(edit.length===0){row.reason='Campo não editável ou invisível';errors.push({position,reason:row.reason})}
     else if(all.length!==1||edit.length!==1){row.reason='Quantidade ambígua de campos';errors.push({position,reason:row.reason})}
