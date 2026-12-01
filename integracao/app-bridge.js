@@ -7,7 +7,7 @@ window.addEventListener('message',event=>{
  if(event.source!==window||event.origin!==location.origin)return;
  const msg=event.data;if(!msg||msg.source!==PAGE_SOURCE||typeof msg.type!=='string')return;
  if(msg.type==='PRAXIS_READY'){
-  window.postMessage({source:BRIDGE_SOURCE,type:'BRIDGE_PRESENT',payload:{version:'0.4.3'}},location.origin);
+  window.postMessage({source:BRIDGE_SOURCE,type:'BRIDGE_PRESENT',payload:{version:'0.4.5'}},location.origin);
  }
  try{
   chrome.runtime.sendMessage({target:'PRAXIS_BACKGROUND',type:msg.type,payload:msg.payload||{}},response=>{
