@@ -102,14 +102,14 @@
 
   function textOf(element) {
     return (element && (element.innerText || element.textContent) || "")
-      .replace(/\\s+/g, " ").trim().slice(0, 260);
+      .replace(/\s+/g, " ").trim().slice(0, 260);
   }
 
   function readSnapshot() {
     const path = location.pathname || "/";
     let pageType = "outra";
-    if (/LancamentoNotasModeloListagem\\.aspx/i.test(path)) pageType = "listagem de lançamentos";
-    else if (/LancamentoNotasModeloEdicao\\.aspx/i.test(path)) pageType = "edição de lançamento";
+    if (/LancamentoNotasModeloListagem\.aspx/i.test(path)) pageType = "listagem de lançamentos";
+    else if (/LancamentoNotasModeloEdicao\.aspx/i.test(path)) pageType = "edição de lançamento";
 
     const headings = Array.from(document.querySelectorAll("h1,h2,h3,.titulo,.page-title"))
       .map(textOf).filter(Boolean).slice(0, 15);
