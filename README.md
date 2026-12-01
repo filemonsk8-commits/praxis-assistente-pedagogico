@@ -1,42 +1,28 @@
 # PRAXIS — Assistente Pedagógico
 
-**Finalidade exclusiva:** preparar e lançar as atividades dos estudantes nas **colunas A e B** do SIAP.
+**Finalidade exclusiva:** preparar e lançar as atividades dos estudantes nas **colunas A e B** do SIAP. Não é um sistema de lançamento de Avaliação/Prova de Bloco.
 
-O PRAXIS não é um sistema de lançamento de Avaliação/Prova de Bloco. Não possui fluxo para esse tipo de avaliação.
+## Como funciona
 
-## Organização
+- O PRAXIS é o aplicativo principal, independente e instalável.
+- Uma extensão auxiliar faz a comunicação em segundo plano com a aba autenticada do SIAP.
+- A extensão não injeta botões, painéis ou menus no SIAP.
+- O professor abre o PRAXIS pelo próprio ícone, escolhe a coluna, cola as notas e confere a sequência.
+- O PRAXIS preenche somente os campos de atividade; o professor realiza o salvamento oficial no SIAP.
 
-- O PRAXIS é o aplicativo principal e abre em uma aba própria, separada do SIAP.
-- O conector do navegador apenas acrescenta o botão **Abrir PRAXIS** ao SIAP e faz a comunicação local entre as duas abas.
-- O aplicativo oferece somente a seleção das colunas A e B.
-- O professor cola uma nota por linha, preservando a ordem original dos estudantes.
-- As posições sem campo editável são mantidas e puladas; situações ambíguas ou campos indisponíveis interrompem o preenchimento.
-- O conector preenche somente campos de atividade. Não marca frequência, não altera situação de transferência e não clica em Salvar.
+## Instalação
 
-## Instalação do conector
-
-### Chrome e Edge
-1. Baixe e extraia o ZIP deste repositório.
-2. Abra `chrome://extensions` (Chrome) ou `edge://extensions` (Edge).
-3. Ative o modo do desenvolvedor.
-4. Clique em **Carregar sem compactação** e selecione a pasta `integracao`.
-5. Abra a tela das atividades no SIAP e clique em **Abrir PRAXIS**. O app abre em uma aba separada.
-
-### Firefox
-1. Abra `about:debugging#/runtime/this-firefox`.
-2. Selecione **Carregar extensão temporária**.
-3. Escolha `integracao/manifest.json`.
-4. Abra a tela das atividades no SIAP e clique em **Abrir PRAXIS**.
+1. Instale o aplicativo pelo endereço do GitHub Pages: https://filemonsk8-commits.github.io/praxis-assistente-pedagogico/
+2. Instale uma única vez o conector da pasta `integracao` no Chrome ou Edge. Consulte [instruções do conector](integracao/README.md).
+3. No uso diário, abra o SIAP e o PRAXIS em janelas/abas do mesmo navegador. Não há botão dentro do SIAP.
 
 ## Fluxo
 
-1. Abra no SIAP a tela das atividades.
-2. Clique em **Abrir PRAXIS**.
-3. Selecione **Coluna A — Atividades** ou **Coluna B — Atividades**.
-4. Cole uma nota por linha, mantendo uma linha para cada posição da turma. Não remova as linhas dos alunos sem campo editável.
-5. Clique em **Conferir sequência** e depois em **Preencher no SIAP**.
-6. Confira os campos e faça o salvamento oficial manualmente.
+1. Abra a tela de edição das atividades no SIAP.
+2. Abra o PRAXIS pelo ícone instalado.
+3. Selecione Coluna A ou B.
+4. Cole uma nota por linha, mantendo uma linha para cada posição da turma.
+5. Confira a sequência e preencha os campos.
+6. Confira no SIAP e salve manualmente.
 
-## Segurança
-
-Não informe credenciais do SIAP no PRAXIS. As mensagens entre as abas validam origem e janela de origem. O conector não aciona o botão oficial Salvar.
+O conector não marca frequência, não altera situação de transferência e não aciona o botão Salvar.
