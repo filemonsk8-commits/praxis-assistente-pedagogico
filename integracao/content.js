@@ -84,5 +84,44 @@ async function applyColumn(payload){
   return{ok:true,filled,verified,skipped,message:'Lançamento enviado: '+filled+' campo(s) preenchido(s), com mudança de campo acionada e valor conferido na tela. '+skipped+' posição(ões) foram preservadas, incluindo estudantes transferidos. O salvamento automático ainda precisa ser confirmado após atualizar a página do SIAP.'}
  }catch(error){return{ok:false,filled,verified,skipped,message:'Lançamento interrompido após '+filled+' campo(s), dos quais '+verified+' tiveram o valor conferido na tela. '+(error?.message||'Erro desconhecido')+' Atualize a leitura antes de continuar.'}}
 }
-chrome.runtime.onMessage.addListener((message,sender,sendResponse)=>{if(message?.target!=='PRAXIS_SIAP')return;if(message.type==='READ_SIAP'){sendResponse({ok:true,payload:makeSnapshot()});return}if(message.type==='APPLY_COLUMN'){applyColumn(message.payload||{}).then(sendResponse);return true}});
+function readNavigation(){
+ const ids=['cphFuncionalidade_cphCampos_txtAnoLetivo','cphFuncionalidade_cphCampos_ddlComposicao','cphFuncionalidade_cphCampos_ddlSerie','cphFuncionalidade_cphCampos_ddlBimestre','cphFuncionalidade_cphCampos_ddlTurno','cphFuncionalidade_cphCampos_ddlDisciplina'];
+ const fields={};
+ ids.forEach(id=>{const el=document.getElementById(id);if(!el)return;fields[id]={value:String(el.value||''),options:el.tagName==='SELECT'?[...el.options].map(o=>({value:String(o.value),label:textOf(o)})):[]};});
+ const rows=[...document.querySelectorAll('#cphFuncionalidade_gdvListagem tr, [id*="gdvListagem"] tr')].map((tr,index)=>({index,text:textOf(tr),postback:(tr.getAttribute('onclick')||tr.querySelector('[onclick]')?.getAttribute('onclick')||'').match(/__doPostBack\\(['"]([^'"]+)['"],['"]([^'"]*)['"]\\)/)?.slice(1)||null})).filter(r=>r.text);
+ return{path:location.pathname,authenticated:!(/login|autentic/i.test(location.pathname+' '+document.title)),fields,rows,hasListButton:!!document.getElementById('cphFuncionalidade_btnListar'),hasNotesButton:!!document.getElementById('cphFuncionalidade_btnAuxiliar3')};
+}
+function setFilter(payload){
+ const allowed=['cphFuncionalidade_cphCampos_txtAnoLetivo','cphFuncionalidade_cphCampos_ddlComposicao','cphFuncionalidade_cphCampos_ddlSerie','cphFuncionalidade_cphCampos_ddlBimestre','cphFuncionalidade_cphCampos_ddlTurno','cphFuncionalidade_cphCampos_ddlDisciplina'];
+ if(!allowed.includes(payload?.id))return{ok:false,message:'Filtro não autorizado.'};
+ const el=document.getElementById(payload.id);if(!el)return{ok:false,message:'O filtro '+payload.id+' não está disponível nesta tela.'};
+ const value=String(payload.value??'');if(el.value===value)return{ok:true,changed:false};
+ if(el.tagName==='SELECT'&&![...el.options].some(o=>String(o.value)===value))return{ok:false,message:'A opção solicitada não existe no filtro '+payload.id+'.'};
+ el.value=value;
+ if(payload.postback){const target=el.name;if(!target)return{ok:false,message:'O filtro não possui identificador de postback.'};if(typeof window.__doPostBack==='function')window.__doPostBack(target,'');else{el.dispatchEvent(new Event('change',{bubbles:true}));const form=el.form;if(form)form.requestSubmit();}}
+ else el.dispatchEvent(new Event('change',{bubbles:true}));
+ return{ok:true,changed:true};
+}
+function listClasses(){const button=document.getElementById('cphFuncionalidade_btnListar');if(!button)return{ok:false,message:'Botão Listar não encontrado no Diário do Professor.'};button.click();return{ok:true,submitted:true}}
+function selectClass(payload){
+ const table=document.querySelector('#cphFuncionalidade_gdvListagem, [id*="gdvListagem"]');if(!table)return{ok:false,message:'A lista de turmas ainda não foi carregada.'};
+ const rows=[...table.querySelectorAll('tr')],wanted=String(payload?.classText||'').replace(/\\s+/g,' ').trim();
+ const row=rows.find(tr=>textOf(tr).replace(/\\s+/g,' ').trim()===wanted)||rows.find(tr=>textOf(tr).replace(/\\s+/g,' ').trim().includes(wanted));
+ if(!row)return{ok:false,message:'A turma selecionada não foi encontrada na lista atual. Atualize os filtros.'};
+ const raw=row.getAttribute('onclick')||row.querySelector('[onclick]')?.getAttribute('onclick')||'';
+ const match=raw.match(/__doPostBack\\(['"]([^'"]+)['"],['"]([^'"]*)['"]\\)/);
+ if(!match)return{ok:false,message:'Não foi possível identificar o comando de seleção da turma.'};
+ if(typeof window.__doPostBack!=='function')return{ok:false,message:'O mecanismo de navegação do SIAP não está disponível.'};
+ window.__doPostBack(match[1],match[2]);return{ok:true,selected:true};
+}
+function openNotes(){const button=document.getElementById('cphFuncionalidade_btnAuxiliar3');if(!button)return{ok:false,message:'O botão Notas não está disponível. Selecione uma turma primeiro.'};button.click();return{ok:true,opening:true}}
+chrome.runtime.onMessage.addListener((message,sender,sendResponse)=>{if(message?.target!=='PRAXIS_SIAP')return;
+ if(message.type==='READ_SIAP'){sendResponse({ok:true,payload:makeSnapshot()});return}
+ if(message.type==='GET_NAVIGATION'){sendResponse({ok:true,payload:readNavigation()});return}
+ if(message.type==='SET_FILTER'){sendResponse(setFilter(message.payload||{}));return}
+ if(message.type==='LIST_CLASSES'){sendResponse(listClasses());return}
+ if(message.type==='SELECT_CLASS'){sendResponse(selectClass(message.payload||{}));return}
+ if(message.type==='OPEN_NOTES'){sendResponse(openNotes());return}
+ if(message.type==='APPLY_COLUMN'){applyColumn(message.payload||{}).then(sendResponse);return true}
+});
 })();
