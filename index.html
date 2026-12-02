@@ -32,6 +32,21 @@ label.field-label{display:block;color:#d8e4f4;font-size:12px;font-weight:700;mar
 <header class="top"><div class="brand"><img src="./assets/praxis-icon.svg" alt=""><div><h1>PRAXIS</h1><p>Assistente Pedagógico</p></div></div><div class="top-actions"><span class="tag" id="appState">Aguardando SIAP</span><button class="install-btn" id="installBtn" type="button">Instalar PRAXIS</button></div></header>
 <section class="hero"><div class="eyebrow">Tecnologia a serviço da educação</div><h2>Atividades dos alunos<br>Coluna A e Coluna B.</h2><p>Prepare e lance as notas das atividades em uma única interface. O PRAXIS se comunica com a sessão autenticada do SIAP em segundo plano e aciona a mudança de campo para disparar o salvamento automático.</p></section>
 <div class="connection warn" id="connection"><i class="dot"></i><div><strong id="connectionTitle">Aguardando conexão com o SIAP</strong><span id="connectionText">Se a aba do SIAP for fechada, o PRAXIS tentará reabri-la em segundo plano. Na primeira utilização, entre no SIAP e abra a tela de atividades A/B uma vez. Se a sessão expirar, será necessário autenticar novamente.</span></div></div>
+<section class="card" style="margin-top:17px">
+<h3>Selecionar turma no PRAXIS</h3><p class="sub">Os filtros e a lista são carregados diretamente do SIAP, em segundo plano. Nenhuma tela do SIAP será exibida.</p>
+<div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:0">
+<div><label class="field-label" for="navYear">Ano letivo</label><select id="navYear"></select></div>
+<div><label class="field-label" for="navComposition">Composição</label><select id="navComposition"></select></div>
+<div><label class="field-label" for="navSeries">Série</label><select id="navSeries"></select></div>
+<div><label class="field-label" for="navBimester">Bimestre</label><select id="navBimester"></select></div>
+<div><label class="field-label" for="navShift">Turno</label><select id="navShift"></select></div>
+<div><label class="field-label" for="navSubject">Disciplina</label><select id="navSubject"></select></div>
+</div>
+<div class="actions"><button class="btn primary" id="searchClasses" type="button">Buscar turmas</button></div>
+<label class="field-label" for="navClass">Turma encontrada</label><select id="navClass" disabled><option value="">Aguardando busca</option></select>
+<div class="actions"><button class="btn" id="openClass" type="button" disabled>Abrir turma no PRAXIS</button></div>
+<div class="hint" id="navHint">Conectando ao Diário do Professor…</div>
+</section>
 <section class="grid">
 <div class="card">
 <h3>Preparar lançamento</h3><p class="sub">Cole uma nota por linha, mantendo exatamente a ordem em que os alunos aparecem no SIAP. Os estudantes transferidos serão identificados e preservados automaticamente.</p>
@@ -56,10 +71,30 @@ label.field-label{display:block;color:#d8e4f4;font-size:12px;font-weight:700;mar
 const APP_SOURCE='PRAXIS_APP', BRIDGE_SOURCE='PRAXIS_BRIDGE';
 const $=id=>document.getElementById(id);
 let snapshot=null, selectedIndex=-1, validation=null, applying=false, installPrompt=null, bridgeAnswered=false, handshakeAttempts=0, handshakeTimer=null;
+let navigation=null, classRows=[];
 function connection(kind,title,message){$('connection').className='connection '+kind;$('connectionTitle').textContent=title;$('connectionText').textContent=message;$('appState').textContent=kind==='ok'?'Conectado ao SIAP':kind==='error'?'Falha na conexão':'Aguardando SIAP'}
 function status(kind,message){$('actionStatus').className='status'+(kind?' '+kind:'');$('actionStatus').textContent=message}
 function send(type,payload={}){window.postMessage({source:APP_SOURCE,type,payload},location.origin);return true}
 function col(){return snapshot&&selectedIndex>=0?snapshot.columns?.[selectedIndex]||null:null}
+function fillNavSelect(id,field,keep=true){
+ const el=$(id),data=navigation?.fields?.[field];if(!el||!data)return;
+ const prior=keep?el.value:'';el.replaceChildren();
+ const opts=data.options||[];
+ opts.forEach(o=>el.add(new Option(o.label||o.value,o.value)));
+ if(opts.some(o=>String(o.value)===String(prior)))el.value=prior;else el.value=String(data.value??'');
+}
+function updateNavigation(data){
+ navigation=data||null;if(!navigation?.fields){$('navHint').textContent='A tela atual não apresentou os filtros do Diário do Professor.';return}
+ const map={navYear:'cphFuncionalidade_cphCampos_txtAnoLetivo',navComposition:'cphFuncionalidade_cphCampos_ddlComposicao',navSeries:'cphFuncionalidade_cphCampos_ddlSerie',navBimester:'cphFuncionalidade_cphCampos_ddlBimestre',navShift:'cphFuncionalidade_cphCampos_ddlTurno',navSubject:'cphFuncionalidade_cphCampos_ddlDisciplina'};
+ Object.entries(map).forEach(([id,field])=>fillNavSelect(id,field));
+ $('navHint').textContent='Filtros carregados da sessão do SIAP. Escolha os critérios e busque as turmas.';
+}
+function navPayload(){return{year:$('navYear').value,composition:$('navComposition').value,series:$('navSeries').value,bimester:$('navBimester').value,shift:$('navShift').value,subject:$('navSubject').value}}
+function searchClasses(){
+ const p=navPayload();if(!p.composition||!p.series){$('navHint').textContent='Selecione a composição e a série antes de buscar.';return}
+ $('searchClasses').disabled=true;$('openClass').disabled=true;$('navHint').textContent='Consultando as turmas no Diário do Professor em segundo plano…';classRows=[];send('SEARCH_CLASSES',p);
+}
+
 function colName(i){return i===0?'Coluna A — Atividades':i===1?'Coluna B — Atividades':'Coluna não identificada'}
 function renderPreview(){
  const c=col(),host=$('preview');
@@ -107,6 +142,11 @@ function apply(){
  applying=true;buttons();status('','Enviando a sequência ao conector do SIAP…');
  if(!send('APPLY_COLUMN',{columnIndex:selectedIndex,notes:d.notes,fingerprint:d.col.fingerprint,allowOverwrite:d.overwrite.length>0})){applying=false;buttons()}
 }
+$('searchClasses').addEventListener('click',searchClasses);
+$('navComposition').addEventListener('change',e=>{if(!e.target.value)return;$('navHint').textContent='Atualizando séries disponíveis…';send('CHANGE_COMPOSITION',{value:e.target.value})});
+$('navSeries').addEventListener('change',e=>{if(!e.target.value)return;$('navHint').textContent='Atualizando opções da série…';send('CHANGE_SERIES',{value:e.target.value})});
+$('navClass').addEventListener('change',()=>{$('openClass').disabled=!$('navClass').value});
+$('openClass').addEventListener('click',()=>{const row=classRows[Number($('navClass').value)];if(!row)return;$('openClass').disabled=true;$('navHint').textContent='Abrindo a turma e lendo as colunas A/B em segundo plano…';send('OPEN_CLASS',{classText:row.text})});
 $('columnSelect').addEventListener('change',e=>{selectedIndex=Number(e.target.value);validation=null;renderColumn();status('','Coluna alterada. Confira a sequência antes de preencher.');buttons()});
 $('notesInput').addEventListener('input',()=>{validation=null;buttons()});
 $('refreshSiap').addEventListener('click',()=>{validation=null;buttons();status('','Atualizando a leitura da tela do SIAP…');send('REQUEST_SIAP_SNAPSHOT')});$('validateBtn').addEventListener('click',validate);$('applyBtn').addEventListener('click',apply);
@@ -114,6 +154,11 @@ $('clearBtn').addEventListener('click',()=>{$('notesInput').value='';validation=
 window.addEventListener('message',event=>{
  if(event.origin!==location.origin||event.source!==window)return;const m=event.data;if(!m||m.source!==BRIDGE_SOURCE)return;bridgeAnswered=true;if(handshakeTimer){clearInterval(handshakeTimer);handshakeTimer=null;}
  if(m.type==='BRIDGE_PRESENT'){connection('warn','Conector detectado — procurando SIAP','A extensão PRAXIS está ativa nesta janela. Aguardando resposta da aba do SIAP.');status('','Conector detectado. Localizando a tela de atividades do SIAP…')}
+ if(m.type==='NAVIGATION_DATA'){
+  $('searchClasses').disabled=false;
+  if(m.payload?.rows){classRows=m.payload.rows;$('navClass').replaceChildren();classRows.forEach((r,i)=>$('navClass').add(new Option(r.text,String(i))));$('navClass').disabled=!classRows.length;$('openClass').disabled=!classRows.length;$('navHint').textContent=classRows.length+' turma(s) encontrada(s). Selecione uma e abra no PRAXIS.'}
+  else{updateNavigation(m.payload);$('searchClasses').disabled=false}
+ }
  if(m.type==='SIAP_SNAPSHOT'){
   validation=null;applying=false;snapshot=m.payload||null;selectedIndex=0;
   if(!snapshot?.columns?.length){connection('warn','Conectado, mas nenhuma coluna identificada','Abra a tela de edição das atividades no SIAP e atualize a leitura.');renderColumns();status('warn','Não encontrei listas .listaDeNotas visíveis nesta tela.');return}
@@ -124,6 +169,7 @@ window.addEventListener('message',event=>{
  if(m.type==='BRIDGE_ERROR'){applying=false;buttons();status('error',m.payload?.message||'O conector informou um erro.')}
 });
 connection('warn','Procurando o conector','Verificando a extensão em segundo plano e procurando uma aba autenticada do SIAP.');$('columnSelect').disabled=true;$('notesInput').disabled=true;$('validateBtn').disabled=true;$('applyBtn').disabled=true;const startHandshake=()=>{if(bridgeAnswered)return;handshakeAttempts++;send('PRAXIS_READY');if(handshakeAttempts>=12){if(!bridgeAnswered){connection('error','Conector do navegador não detectado','Abra chrome://extensions, recarregue a extensão PRAXIS e atualize esta página.');status('warn','A ponte do navegador não respondeu. Confira se a extensão está ativa e se o acesso ao site do PRAXIS está permitido.')}if(handshakeTimer)clearInterval(handshakeTimer)}};startHandshake();handshakeTimer=setInterval(startHandshake,1000);
+setTimeout(()=>send('GET_NAVIGATION'),1800);
 const installBtn=$('installBtn');
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;installBtn.hidden=false;});
 window.addEventListener('appinstalled',()=>{installPrompt=null;installBtn.hidden=true;});
