@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "PRAXIS — Conector SIAP",
-  "version": "0.4.5",
-  "description": "Conector em segundo plano entre o aplicativo PRAXIS e as atividades nas colunas A e B do SIAP. Recupera a aba do SIAP quando necessário e não injeta interface no sistema.",
+  "version": "0.4.6",
+  "description": "Conector em segundo plano do PRAXIS. Usa uma aba oculta dedicada para navegar no Diário do Professor e nas atividades A/B do SIAP.",
   "permissions": ["tabs", "storage"],
   "host_permissions": [
     "https://siap.educacao.go.gov.br/*",
