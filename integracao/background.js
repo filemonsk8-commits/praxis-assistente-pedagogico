@@ -20,6 +20,14 @@ async function sendToSiap(tabId,command,payload={}){let lastError;for(let i=0;i<
 async function runCommand(message){
  const tab=await getHiddenSiapTab();await waitForTabComplete(tab.id);
  const cmd=message.type,payload=message.payload||{};
+ if(cmd==='RELOAD_NAVIGATION'){
+  await chrome.tabs.update(tab.id,{url:SIAP_ORIGIN+'/DiarioEscolarListagem.aspx',active:false});
+  await waitForTabComplete(tab.id);
+  await ensureHidden(tab.id);
+  const nav=await sendToSiap(tab.id,'GET_NAVIGATION',{});
+  if(!nav?.ok)throw new Error(nav?.message||'Não foi possível carregar os filtros do Diário.');
+  return{type:'NAVIGATION_DATA',payload:{...(nav.payload||{}),_mode:'filters'}};
+ }
  if(cmd==='CHANGE_COMPOSITION'||cmd==='CHANGE_SERIES'){
   const id=cmd==='CHANGE_COMPOSITION'?'cphFuncionalidade_cphCampos_ddlComposicao':'cphFuncionalidade_cphCampos_ddlSerie';
   const changed=await sendToSiap(tab.id,'SET_FILTER',{id,value:payload.value,postback:true});
