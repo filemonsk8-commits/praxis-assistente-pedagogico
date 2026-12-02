@@ -42,7 +42,7 @@ label.field-label{display:block;color:#d8e4f4;font-size:12px;font-weight:700;mar
 <div><label class="field-label" for="navShift">Turno</label><select id="navShift"></select></div>
 <div><label class="field-label" for="navSubject">Disciplina</label><select id="navSubject"></select></div>
 </div>
-<div class="actions"><button class="btn primary" id="searchClasses" type="button">Buscar turmas</button></div>
+<div class="actions"><button class="btn" id="reloadNavigation" type="button">Atualizar conexão</button><button class="btn primary" id="searchClasses" type="button">Buscar turmas</button></div>
 <label class="field-label" for="navClass">Turma encontrada</label><select id="navClass" disabled><option value="">Aguardando busca</option></select>
 <div class="actions"><button class="btn" id="openClass" type="button" disabled>Abrir turma no PRAXIS</button></div>
 <div class="hint" id="navHint">Conectando ao Diário do Professor…</div>
@@ -84,7 +84,7 @@ function fillNavSelect(id,field,keep=true){
  if(opts.some(o=>String(o.value)===String(prior)))el.value=prior;else el.value=String(data.value??'');
 }
 function updateNavigation(data){
- navigation=data||null;if(!navigation?.fields){$('navHint').textContent='A tela atual não apresentou os filtros do Diário do Professor.';return}
+ navigation=data||null;if(!navigation?.fields||!Object.keys(navigation.fields).length){$('navHint').textContent=navigation?.authenticated===false?'Sessão do SIAP não autenticada. Entre no SIAP em uma aba normal e depois clique em Atualizar conexão.':'A tela atual não apresentou os filtros do Diário do Professor.';return}
  const map={navYear:'cphFuncionalidade_cphCampos_txtAnoLetivo',navComposition:'cphFuncionalidade_cphCampos_ddlComposicao',navSeries:'cphFuncionalidade_cphCampos_ddlSerie',navBimester:'cphFuncionalidade_cphCampos_ddlBimestre',navShift:'cphFuncionalidade_cphCampos_ddlTurno',navSubject:'cphFuncionalidade_cphCampos_ddlDisciplina'};
  Object.entries(map).forEach(([id,field])=>fillNavSelect(id,field));
  $('navHint').textContent='Filtros carregados da sessão do SIAP. Escolha os critérios e busque as turmas.';
@@ -143,6 +143,7 @@ function apply(){
  if(!send('APPLY_COLUMN',{columnIndex:selectedIndex,notes:d.notes,fingerprint:d.col.fingerprint,allowOverwrite:d.overwrite.length>0})){applying=false;buttons()}
 }
 $('searchClasses').addEventListener('click',searchClasses);
+$('reloadNavigation').addEventListener('click',()=>{$('reloadNavigation').disabled=true;$('navHint').textContent='Reconectando ao Diário do Professor em segundo plano…';send('RELOAD_NAVIGATION')});
 $('navComposition').addEventListener('change',e=>{if(!e.target.value)return;$('navHint').textContent='Atualizando séries disponíveis…';send('CHANGE_COMPOSITION',{value:e.target.value})});
 $('navSeries').addEventListener('change',e=>{if(!e.target.value)return;$('navHint').textContent='Atualizando opções da série…';send('CHANGE_SERIES',{value:e.target.value})});
 $('navClass').addEventListener('change',()=>{$('openClass').disabled=!$('navClass').value});
@@ -155,7 +156,7 @@ window.addEventListener('message',event=>{
  if(event.origin!==location.origin||event.source!==window)return;const m=event.data;if(!m||m.source!==BRIDGE_SOURCE)return;bridgeAnswered=true;if(handshakeTimer){clearInterval(handshakeTimer);handshakeTimer=null;}
  if(m.type==='BRIDGE_PRESENT'){connection('warn','Conector detectado — procurando SIAP','A extensão PRAXIS está ativa nesta janela. Aguardando resposta da aba do SIAP.');status('','Conector detectado. Localizando a tela de atividades do SIAP…')}
  if(m.type==='NAVIGATION_DATA'){
-  $('searchClasses').disabled=false;
+  $('searchClasses').disabled=false;$('reloadNavigation').disabled=false;
   if(m.payload?._mode==='classes'&&Array.isArray(m.payload?.rows)&&m.payload.rows.length){
    classRows=m.payload.rows;$('navClass').replaceChildren();classRows.forEach((r,i)=>$('navClass').add(new Option(r.text,String(i))));$('navClass').disabled=false;$('openClass').disabled=false;$('navHint').textContent=classRows.length+' turma(s) encontrada(s). Selecione uma e abra no PRAXIS.';
   }else{
