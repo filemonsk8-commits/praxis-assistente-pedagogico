@@ -1,46 +1,33 @@
-# PRAXIS — Conector em segundo plano do SIAP
+# PRAXIS 4.4 — Conector silencioso do SIAP
 
-O PRAXIS é o aplicativo independente. Esta extensão é apenas a ponte técnica que permite ao aplicativo ler a tela autenticada do SIAP e preencher os campos de atividades.
+O PRAXIS é o aplicativo independente. A extensão funciona como ponte técnica entre o PRAXIS e a sessão autenticada do SIAP.
 
-**Não injeta botão, painel, menu ou qualquer interface dentro do SIAP.** Não abre o PRAXIS pelo SIAP.
+**A integração não cria abas, janelas, pop-ups, painéis ou botões no SIAP.** A consulta é feita por um documento interno da extensão, fora da tela, usando requisições autenticadas e leitura do HTML retornado pelo sistema.
 
-## Instalação única
+## Instalação ou atualização
 
-### Chrome
-1. Baixe o ZIP do repositório e extraia a pasta.
-2. Acesse `chrome://extensions`.
+1. Baixe o ZIP do repositório PRAXIS e extraia os arquivos.
+2. Abra `chrome://extensions`.
 3. Ative **Modo do desenvolvedor**.
-4. Clique em **Carregar sem compactação** e selecione a pasta `integracao`.
+4. Se a extensão PRAXIS antiga já estiver instalada, clique em **Recarregar** depois de substituir os arquivos locais; se estiver apontando para outra pasta, remova a extensão antiga e carregue a pasta atualizada.
+5. Clique em **Carregar sem compactação** e selecione a pasta `integracao` extraída do ZIP.
+6. Confirme que a versão exibida é **0.4.7**.
 
-### Edge
-1. Acesse `edge://extensions`.
-2. Ative o **Modo do desenvolvedor**.
-3. Clique em **Carregar sem compactação** e selecione a pasta `integracao`.
+## Uso para validação da integração silenciosa
 
-### Firefox
-A versão atual foi preparada para Manifest V3 com service worker, arquitetura compatível com Chrome/Edge. O suporte a service worker de extensões varia entre navegadores e versões do Firefox; a compatibilidade no Firefox ainda precisa ser validada antes de ser considerada disponível.
+1. Entre normalmente no SIAP pelo mesmo perfil do Chrome. O PRAXIS não pede nem armazena senha.
+2. Abra o aplicativo PRAXIS pelo endereço do GitHub Pages.
+3. No PRAXIS, clique em **Atualizar conexão**. A extensão tentará consultar os filtros do Diário do Professor sem abrir qualquer página do SIAP.
+4. Se a conexão for estabelecida, selecione ano, composição, série, bimestre, turno e disciplina; depois use **Buscar turmas** e **Abrir turma no PRAXIS**.
+5. A etapa atual valida a consulta dos filtros, a navegação por postbacks e a leitura das colunas A e B. O botão de lançamento permanece bloqueado por segurança até que o mecanismo de salvamento automático seja validado nessa arquitetura.
 
-## Uso diário
+## Escopo
 
-1. Abra o SIAP uma primeira vez no navegador e entre normalmente com sua conta.
-2. Deixe aberta a tela de edição das atividades A/B ao menos uma vez para que o conector memorize o endereço dessa tela durante a sessão do navegador.
-3. Abra o aplicativo PRAXIS pelo ícone instalado ou pelo endereço do GitHub Pages.
-4. Se a aba do SIAP for fechada, o PRAXIS tentará recriá-la em segundo plano no último endereço de atividades conhecido, reutilizando a sessão autenticada do mesmo perfil do navegador.
-5. Escolha Coluna A ou B, cole as notas na ordem dos alunos e confira a sequência.
-6. Inicie o lançamento pelo PRAXIS. O conector preenche um campo por vez, dispara a mudança de campo e confere se o valor permaneceu na tela. Essa conferência não comprova a gravação no servidor; após um teste controlado, é necessário atualizar a página e confirmar que o SIAP manteve a nota.
-7. O SIAP executa o salvamento automático ao sair de cada campo, conforme o comportamento informado pelo professor. O conector não clica em Salvar.
-
-## Escopo e segurança
-
-- Exclusivo para atividades nas colunas A e B; não lança provas ou avaliações de bloco.
-- Associa cada campo ao estudante pela matrícula do SIAP, conferindo a correspondência nas duas listas antes de liberar o lançamento.
-- Identifica estudantes com situação `T` como transferidos e preserva seus campos; situação de matrícula desconhecida, matrícula ausente ou duplicada bloqueia o lançamento.
-- Mantém a ordem original dos estudantes e preserva posições sem campo editável.
-- Interrompe diante de campos ambíguos ou alterações na tela.
-- Não marca frequência, não altera situação de transferência e não clica no botão oficial Salvar.
-- Não solicita nem armazena sua senha do SIAP.
-- Se a aba do SIAP for fechada, o conector tenta reabri-la em segundo plano usando o último endereço de atividades conhecido nesta sessão do navegador.
-- Na primeira utilização, é necessário abrir o SIAP e autenticar-se normalmente; o conector não armazena senha nem cookies.
-- Se a sessão expirar, o SIAP poderá exibir a tela de autenticação. O professor deverá entrar novamente; o PRAXIS não contorna autenticação.
-- O navegador precisa permanecer aberto. Fechar o navegador encerra a comunicação e a memória temporária do último endereço de atividades.
-- Se a aba do SIAP for aberta pela primeira vez em um navegador sem endereço de atividades conhecido, será necessário entrar no SIAP e navegar até a tela de atividades A/B uma vez.
+- Exclusivo para atividades nas colunas A e B; não mistura o PRAXIS com o AXIS ou avaliações de bloco.
+- A turma, as disciplinas, as séries e os estudantes são identificados dinamicamente a partir das respostas do SIAP.
+- A leitura associa estudantes pela matrícula e identifica transferidos pela situação retornada pelo sistema.
+- Não altera frequência, transferência ou outras notas.
+- Não clica no botão oficial Salvar.
+- Não solicita nem armazena senha ou valores de cookies.
+- Se a sessão expirar ou as requisições silenciosas forem bloqueadas pelo navegador ou pelo SIAP, será necessário autenticar-se normalmente e tentar novamente.
+- Nenhuma nota deve ser lançada enquanto o PRAXIS indicar que o lançamento está em validação.
