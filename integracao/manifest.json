@@ -1,21 +1,15 @@
 {
   "manifest_version": 3,
   "name": "PRAXIS — Conector SIAP",
-  "version": "0.4.6",
-  "description": "Conector em segundo plano do PRAXIS. Usa uma aba oculta dedicada para navegar no Diário do Professor e nas atividades A/B do SIAP.",
-  "permissions": ["tabs", "storage"],
+  "version": "0.4.7",
+  "description": "Conector silencioso do PRAXIS. Consulta o SIAP por documento interno, sem abrir abas ou janelas.",
+  "permissions": ["storage", "offscreen"],
   "host_permissions": [
     "https://siap.educacao.go.gov.br/*",
     "https://filemonsk8-commits.github.io/praxis-assistente-pedagogico/*"
   ],
   "background": {"service_worker": "background.js"},
   "content_scripts": [
-    {
-      "matches": ["https://siap.educacao.go.gov.br/*"],
-      "js": ["content.js"],
-      "run_at": "document_idle",
-      "all_frames": false
-    },
     {
       "matches": ["https://filemonsk8-commits.github.io/praxis-assistente-pedagogico/*"],
       "js": ["app-bridge.js"],
