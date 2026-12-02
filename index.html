@@ -19,7 +19,7 @@ button,textarea,select{font:inherit}button{cursor:pointer}.shell{max-width:1180p
 .hero{border:1px solid var(--line);border-radius:22px;padding:25px 27px;background:linear-gradient(118deg,#1a3155,#111f38 75%);box-shadow:0 18px 54px #0003}.eyebrow{color:var(--cyan);font-weight:750;font-size:11px;letter-spacing:.16em;text-transform:uppercase}.hero h2{font-size:clamp(26px,4.3vw,39px);line-height:1.12;margin:8px 0 9px}.hero p{margin:0;color:var(--muted);max-width:720px}
 .connection{display:flex;align-items:flex-start;gap:12px;padding:14px 15px;border:1px solid var(--line);border-radius:14px;background:#0d1a31;margin-top:17px}.connection .dot{width:10px;height:10px;border-radius:50%;background:#8c9bb0;flex:none;margin-top:5px;box-shadow:0 0 0 4px #8c9bb01a}.connection.ok .dot{background:var(--green);box-shadow:0 0 0 4px #40c88c1c}.connection.warn .dot{background:var(--amber);box-shadow:0 0 0 4px #f5bd671c}.connection strong{display:block;font-size:13px;margin-bottom:2px}.connection span{display:block;color:var(--muted);font-size:12px;line-height:1.45}
 .grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,.75fr);gap:17px;margin-top:17px}.card{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:19px;padding:21px}.card h3{font-size:18px;margin:0 0 4px}.sub{font-size:13px;color:var(--muted);margin:0 0 15px}
-label.field-label{display:block;color:#d8e4f4;font-size:12px;font-weight:700;margin:15px 0 7px}select,textarea{width:100%;border:1px solid #395477;border-radius:12px;background:#0a162b;color:var(--text);outline:none}select{padding:11px 12px}textarea{min-height:235px;resize:vertical;padding:14px;font:14px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}textarea:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #4488ff22}textarea::placeholder{color:#6f839f}.hint{color:var(--muted);font-size:12px;margin:8px 0 0}
+label.field-label{display:block;color:#d8e4f4;font-size:12px;font-weight:700;margin:15px 0 7px}select,textarea,input{width:100%;border:1px solid #395477;border-radius:12px;background:#0a162b;color:var(--text);outline:none}select,input{padding:11px 12px}textarea{min-height:235px;resize:vertical;padding:14px;font:14px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}textarea:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #4488ff22}textarea::placeholder{color:#6f839f}.hint{color:var(--muted);font-size:12px;margin:8px 0 0}
 .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 14px;border-radius:11px;font-size:13px;font-weight:700}.btn.primary{border-color:#5594ff;background:linear-gradient(110deg,#347df0,#245dcc)}.btn:disabled{opacity:.42;cursor:not-allowed}
 .metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.metric{background:#0d1a31;border:1px solid var(--line);border-radius:13px;padding:13px}.metric strong{display:block;font-size:25px;line-height:1.15;font-variant-numeric:tabular-nums}.metric span{font-size:11px;color:var(--muted)}
 .status{margin-top:14px;padding:12px 13px;border-radius:12px;background:#182b48;color:#c8d9f1;font-size:12px;line-height:1.5}.status.ok{background:#123528;color:#b0f0d1}.status.warn{background:#3a2d1b;color:#ffdda9}.status.error{background:#3b2028;color:#ffc1c1}
@@ -35,7 +35,7 @@ label.field-label{display:block;color:#d8e4f4;font-size:12px;font-weight:700;mar
 <section class="card" style="margin-top:17px">
 <h3>Selecionar turma no PRAXIS</h3><p class="sub">Os filtros e a lista são carregados diretamente do SIAP, em segundo plano. Nenhuma tela do SIAP será exibida.</p>
 <div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:0">
-<div><label class="field-label" for="navYear">Ano letivo</label><select id="navYear"></select></div>
+<div><label class="field-label" for="navYear">Ano letivo</label><input id="navYear" type="number" min="2000" max="2100" placeholder="Ano letivo"></div>
 <div><label class="field-label" for="navComposition">Composição</label><select id="navComposition"></select></div>
 <div><label class="field-label" for="navSeries">Série</label><select id="navSeries"></select></div>
 <div><label class="field-label" for="navBimester">Bimestre</label><select id="navBimester"></select></div>
@@ -78,6 +78,7 @@ function send(type,payload={}){window.postMessage({source:APP_SOURCE,type,payloa
 function col(){return snapshot&&selectedIndex>=0?snapshot.columns?.[selectedIndex]||null:null}
 function fillNavSelect(id,field,keep=true){
  const el=$(id),data=navigation?.fields?.[field];if(!el||!data)return;
+ if(el.tagName==='INPUT'){if(!keep||!el.value)el.value=String(data.value??'');return}
  const prior=keep?el.value:'';el.replaceChildren();
  const opts=data.options||[];
  opts.forEach(o=>el.add(new Option(o.label||o.value,o.value)));
