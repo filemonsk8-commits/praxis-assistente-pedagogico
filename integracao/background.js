@@ -8,7 +8,8 @@ function isSiapUrl(value){try{const u=new URL(value);return u.origin===SIAP_ORIG
 function isActivityUrl(value){try{const u=new URL(value);return u.origin===SIAP_ORIGIN&&/\/(NotasModeloEdicao)\.aspx$/i.test(u.pathname)}catch{return false}}
 async function waitForTabComplete(tabId,timeout=35000){const current=await chrome.tabs.get(tabId).catch(()=>null);if(!current)return false;if(current.status==='complete')return true;return new Promise(resolve=>{let doneOnce=false;const done=value=>{if(doneOnce)return;doneOnce=true;clearTimeout(timer);chrome.tabs.onUpdated.removeListener(listener);resolve(value)};const listener=(id,info)=>{if(id===tabId&&info.status==='complete')done(true)};const timer=setTimeout(()=>done(false),timeout);chrome.tabs.onUpdated.addListener(listener)})}
 async function hideTab(tabId){if(typeof chrome.tabs.hide!=='function')throw new Error('Este Chrome não oferece suporte a abas ocultas. Nenhuma aba visível do SIAP será utilizada.');await chrome.tabs.hide(tabId);const tab=await chrome.tabs.get(tabId);if(!tab.hidden)throw new Error('O Chrome não confirmou que a aba do SIAP ficou oculta.');return tab}
-async function getHiddenSiapTab(){const saved=await chrome.storage.session.get(HIDDEN_TAB_KEY);let tab=Number.isInteger(saved[HIDDEN_TAB_KEY])?await chrome.tabs.get(saved[HIDDEN_TAB_KEY]).catch(()=>null):null;if(tab&&isSiapUrl(tab.url)){if(!tab.hidden)tab=await hideTab(tab.id);return tab}
+async function getHiddenSiapTab(){const saved=await chrome.storage.session.get(HIDDEN_TAB_KEY);let tab=Number.isInteger(saved[HIDDEN_TAB_KEY])?await chrome.tabs.get(saved[HIDDEN_TAB_KEY]).catch(()=>null):null;if(tab&&isSiapUrl(tab.url)&&tab.hidden)return tab;
+ const existing=(await chrome.tabs.query({url:SIAP_MATCH})).find(t=>t.hidden&&isSiapUrl(t.url));if(existing){await chrome.storage.session.set({[HIDDEN_TAB_KEY]:existing.id});return existing}
  const created=await chrome.tabs.create({url:SIAP_ORIGIN+'/DiarioEscolarListagem.aspx',active:false});
  try{tab=await hideTab(created.id)}catch(error){await chrome.tabs.remove(created.id).catch(()=>{});throw error}
  await chrome.storage.session.set({[HIDDEN_TAB_KEY]:tab.id});
@@ -22,7 +23,7 @@ async function runCommand(message){
  const cmd=message.type,payload=message.payload||{};
  if(cmd==='RELOAD_NAVIGATION'){
   await chrome.tabs.update(tab.id,{url:SIAP_ORIGIN+'/DiarioEscolarListagem.aspx',active:false});
-  await waitForTabComplete(tab.id);
+  await sleep(500);await waitForTabComplete(tab.id);
   await ensureHidden(tab.id);
   const nav=await sendToSiap(tab.id,'GET_NAVIGATION',{});
   if(!nav?.ok)throw new Error(nav?.message||'Não foi possível carregar os filtros do Diário.');
@@ -53,7 +54,7 @@ async function runCommand(message){
   return{type:'NAVIGATION_DATA',payload:{...(nav.payload||{}),_mode:'classes'}};
  }
  if(cmd==='OPEN_CLASS'){
-  let selected=await sendToSiap(tab.id,'SELECT_CLASS',{classText:payload.classText});if(!selected?.ok)throw new Error(selected?.message||'Não foi possível selecionar a turma.');await waitForTabComplete(tab.id);
+  let selected=await sendToSiap(tab.id,'SELECT_CLASS',{classText:payload.classText});if(!selected?.ok)throw new Error(selected?.message||'Não foi possível selecionar a turma.');await sleep(500);await waitForTabComplete(tab.id);
   let opened=await sendToSiap(tab.id,'OPEN_NOTES',{});if(!opened?.ok)throw new Error(opened?.message||'Não foi possível abrir Notas.');await sleep(500);await waitForTabComplete(tab.id);
   const snap=await sendToSiap(tab.id,'READ_SIAP',{});
   if(!snap?.ok)throw new Error(snap?.message||'Não foi possível ler as colunas A e B.');
