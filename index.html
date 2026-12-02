@@ -172,7 +172,7 @@ window.addEventListener('message',event=>{
   renderColumns();status('', 'Selecione Coluna A ou Coluna B, cole as notas das atividades na ordem do SIAP e clique em Conferir sequência.')
  }
  if(m.type==='APPLY_RESULT'){applying=false;buttons();const r=m.payload||{};if(r.ok){status('ok',r.message+' O PRAXIS acionou a mudança de campo em cada nota. O valor foi conferido na tela; o salvamento automático é executado pelo SIAP.');send('REQUEST_SIAP_SNAPSHOT')}else status('error',r.message||'Não foi possível preencher os campos.')}
- if(m.type==='BRIDGE_ERROR'){applying=false;buttons();status('error',m.payload?.message||'O conector informou um erro.')}
+ if(m.type==='BRIDGE_ERROR'){applying=false;$('searchClasses').disabled=false;$('reloadNavigation').disabled=false;buttons();status('error',m.payload?.message||'O conector informou um erro.');$('navHint').textContent=m.payload?.message||'Falha na comunicação com o SIAP.'}
 });
 connection('warn','Procurando o conector','Verificando a extensão em segundo plano e procurando uma aba autenticada do SIAP.');$('columnSelect').disabled=true;$('notesInput').disabled=true;$('validateBtn').disabled=true;$('applyBtn').disabled=true;const startHandshake=()=>{if(bridgeAnswered)return;handshakeAttempts++;send('PRAXIS_READY');if(handshakeAttempts>=12){if(!bridgeAnswered){connection('error','Conector do navegador não detectado','Abra chrome://extensions, recarregue a extensão PRAXIS e atualize esta página.');status('warn','A ponte do navegador não respondeu. Confira se a extensão está ativa e se o acesso ao site do PRAXIS está permitido.')}if(handshakeTimer)clearInterval(handshakeTimer)}};startHandshake();handshakeTimer=setInterval(startHandshake,1000);
 setTimeout(()=>send('GET_NAVIGATION'),1800);
