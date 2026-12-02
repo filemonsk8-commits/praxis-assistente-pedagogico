@@ -17,7 +17,39 @@ async function getHiddenSiapTab(){const saved=await chrome.storage.session.get(H
 }
 async function ensureHidden(tabId){const tab=await chrome.tabs.get(tabId).catch(()=>null);if(!tab)throw new Error('A aba oculta do SIAP não está mais disponível.');if(!tab.hidden)await hideTab(tabId);return tab}
 async function sendToSiap(tabId,command,payload={}){let lastError;for(let i=0;i<18;i++){await ensureHidden(tabId);try{const result=await chrome.tabs.sendMessage(tabId,{target:'PRAXIS_SIAP',type:command,payload});if(result)return result;lastError=new Error('O conector do SIAP ainda não respondeu.')}catch(e){lastError=e}await sleep(600)}throw lastError||new Error('Tempo esgotado aguardando o SIAP.')}
-async function runCommand(message){const tab=await getHiddenSiapTab();await waitForTabComplete(tab.id);const result=await sendToSiap(tab.id,message.type,message.payload||{});if(!result?.ok&&result?.message)return{type:'BRIDGE_ERROR',payload:{message:result.message}};if(message.type==='READ_SIAP')return{type:'SIAP_SNAPSHOT',payload:result.payload||{}};if(message.type==='GET_NAVIGATION')return{type:'NAVIGATION_DATA',payload:result.payload||{}};if(message.type==='NAVIGATE_CLASS')return{type:'SIAP_SNAPSHOT',payload:result.payload||{}};if(message.type==='APPLY_COLUMN')return{type:'APPLY_RESULT',payload:result};return{type:'BRIDGE_ERROR',payload:{message:'Comando do PRAXIS não reconhecido.'}}}
+async function runCommand(message){
+ const tab=await getHiddenSiapTab();await waitForTabComplete(tab.id);
+ const cmd=message.type,payload=message.payload||{};
+ if(cmd==='SEARCH_CLASSES'){
+  const steps=[
+   ['cphFuncionalidade_cphCampos_ddlComposicao',payload.composition,true],
+   ['cphFuncionalidade_cphCampos_ddlSerie',payload.series,true],
+   ['cphFuncionalidade_cphCampos_txtAnoLetivo',payload.year,false],
+   ['cphFuncionalidade_cphCampos_ddlBimestre',payload.bimester,false],
+   ['cphFuncionalidade_cphCampos_ddlTurno',payload.shift,false],
+   ['cphFuncionalidade_cphCampos_ddlDisciplina',payload.subject,false]
+  ];
+  for(const [id,value,postback] of steps){if(value==null||value==='')continue;let r=await sendToSiap(tab.id,'SET_FILTER',{id,value,postback});if(!r?.ok)throw new Error(r?.message||'Não foi possível aplicar um dos filtros do Diário.');if(r.changed&&postback)await waitForTabComplete(tab.id)}
+  let listed=await sendToSiap(tab.id,'LIST_CLASSES',{});if(!listed?.ok)throw new Error(listed?.message||'Não foi possível listar as turmas.');await waitForTabComplete(tab.id);
+  const nav=await sendToSiap(tab.id,'GET_NAVIGATION',{});
+  if(!nav?.ok)throw new Error(nav?.message||'Não foi possível ler as turmas encontradas.');
+  return{type:'NAVIGATION_DATA',payload:nav.payload||{}};
+ }
+ if(cmd==='OPEN_CLASS'){
+  let selected=await sendToSiap(tab.id,'SELECT_CLASS',{classText:payload.classText});if(!selected?.ok)throw new Error(selected?.message||'Não foi possível selecionar a turma.');await waitForTabComplete(tab.id);
+  let opened=await sendToSiap(tab.id,'OPEN_NOTES',{});if(!opened?.ok)throw new Error(opened?.message||'Não foi possível abrir Notas.');await waitForTabComplete(tab.id);
+  const snap=await sendToSiap(tab.id,'READ_SIAP',{});
+  if(!snap?.ok)throw new Error(snap?.message||'Não foi possível ler as colunas A e B.');
+  if(!snap.payload?.columns?.length)throw new Error('A turma foi aberta, mas as colunas A e B não foram identificadas.');
+  return{type:'SIAP_SNAPSHOT',payload:snap.payload};
+ }
+ const result=await sendToSiap(tab.id,cmd,payload);
+ if(!result?.ok&&result?.message)throw new Error(result.message);
+ if(cmd==='READ_SIAP')return{type:'SIAP_SNAPSHOT',payload:result.payload||{}};
+ if(cmd==='GET_NAVIGATION')return{type:'NAVIGATION_DATA',payload:result.payload||{}};
+ if(cmd==='APPLY_COLUMN')return{type:'APPLY_RESULT',payload:result};
+ throw new Error('Comando do PRAXIS não reconhecido.');
+}
 chrome.runtime.onMessage.addListener((message,sender,sendResponse)=>{
  if(message?.target==='PRAXIS_REGISTER_SIAP'){const url=sender.tab?.url||'';if(isActivityUrl(url))chrome.storage.session.set({[LAST_ACTIVITY_URL_KEY]:url});return}
  if(message?.target!=='PRAXIS_BACKGROUND')return;
