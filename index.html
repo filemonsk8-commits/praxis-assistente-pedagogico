@@ -156,8 +156,12 @@ window.addEventListener('message',event=>{
  if(m.type==='BRIDGE_PRESENT'){connection('warn','Conector detectado — procurando SIAP','A extensão PRAXIS está ativa nesta janela. Aguardando resposta da aba do SIAP.');status('','Conector detectado. Localizando a tela de atividades do SIAP…')}
  if(m.type==='NAVIGATION_DATA'){
   $('searchClasses').disabled=false;
-  if(m.payload?.rows){classRows=m.payload.rows;$('navClass').replaceChildren();classRows.forEach((r,i)=>$('navClass').add(new Option(r.text,String(i))));$('navClass').disabled=!classRows.length;$('openClass').disabled=!classRows.length;$('navHint').textContent=classRows.length+' turma(s) encontrada(s). Selecione uma e abra no PRAXIS.'}
-  else{updateNavigation(m.payload);$('searchClasses').disabled=false}
+  if(Array.isArray(m.payload?.rows)&&m.payload.rows.length){
+   classRows=m.payload.rows;$('navClass').replaceChildren();classRows.forEach((r,i)=>$('navClass').add(new Option(r.text,String(i))));$('navClass').disabled=false;$('openClass').disabled=false;$('navHint').textContent=classRows.length+' turma(s) encontrada(s). Selecione uma e abra no PRAXIS.';
+  }else{
+   updateNavigation(m.payload);classRows=[];$('navClass').replaceChildren(new Option('Nenhuma turma encontrada',''));$('navClass').disabled=true;$('openClass').disabled=true;
+   if(m.payload?.hasListButton)$('navHint').textContent='Nenhuma turma encontrada com esses filtros. Confira os critérios e tente novamente.';
+  }
  }
  if(m.type==='SIAP_SNAPSHOT'){
   validation=null;applying=false;snapshot=m.payload||null;selectedIndex=0;
