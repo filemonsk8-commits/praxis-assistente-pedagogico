@@ -108,7 +108,7 @@ function selectClass(payload){
  const rows=[...table.querySelectorAll('tr')],wanted=String(payload?.classText||'').replace(/\\s+/g,' ').trim();
  const row=rows.find(tr=>textOf(tr).replace(/\\s+/g,' ').trim()===wanted)||rows.find(tr=>textOf(tr).replace(/\\s+/g,' ').trim().includes(wanted));
  if(!row)return{ok:false,message:'A turma selecionada não foi encontrada na lista atual. Atualize os filtros.'};
- const raw=row.getAttribute('onclick')||row.querySelector('[onclick]')?.getAttribute('onclick')||'';
+ const raw=[row.getAttribute('onclick')||'',...([...row.querySelectorAll('[onclick],a[href]')].map(el=>(el.getAttribute('onclick')||'')+' '+(el.getAttribute('href')||''))),row.outerHTML||''].join(' ');
  const match=raw.match(/__doPostBack\\(['"]([^'"]+)['"],['"]([^'"]*)['"]\\)/);
  if(!match)return{ok:false,message:'Não foi possível identificar o comando de seleção da turma.'};
  if(typeof window.__doPostBack!=='function')return{ok:false,message:'O mecanismo de navegação do SIAP não está disponível.'};
