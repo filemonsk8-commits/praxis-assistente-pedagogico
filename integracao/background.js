@@ -24,10 +24,10 @@ async function runCommand(message){
   const id=cmd==='CHANGE_COMPOSITION'?'cphFuncionalidade_cphCampos_ddlComposicao':'cphFuncionalidade_cphCampos_ddlSerie';
   const changed=await sendToSiap(tab.id,'SET_FILTER',{id,value:payload.value,postback:true});
   if(!changed?.ok)throw new Error(changed?.message||'Não foi possível atualizar as opções do filtro.');
-  if(changed.changed)await waitForTabComplete(tab.id);
+  if(changed.changed){await sleep(500);await waitForTabComplete(tab.id);}
   const nav=await sendToSiap(tab.id,'GET_NAVIGATION',{});
   if(!nav?.ok)throw new Error(nav?.message||'Não foi possível atualizar os filtros.');
-  return{type:'NAVIGATION_DATA',payload:nav.payload||{}};
+  return{type:'NAVIGATION_DATA',payload:{...(nav.payload||{}),_mode:'filters'}};
  }
  if(cmd==='SEARCH_CLASSES'){
   const steps=[
@@ -38,15 +38,15 @@ async function runCommand(message){
    ['cphFuncionalidade_cphCampos_ddlTurno',payload.shift,false],
    ['cphFuncionalidade_cphCampos_ddlDisciplina',payload.subject,false]
   ];
-  for(const [id,value,postback] of steps){if(value==null||value==='')continue;let r=await sendToSiap(tab.id,'SET_FILTER',{id,value,postback});if(!r?.ok)throw new Error(r?.message||'Não foi possível aplicar um dos filtros do Diário.');if(r.changed&&postback)await waitForTabComplete(tab.id)}
-  let listed=await sendToSiap(tab.id,'LIST_CLASSES',{});if(!listed?.ok)throw new Error(listed?.message||'Não foi possível listar as turmas.');await waitForTabComplete(tab.id);
+  for(const [id,value,postback] of steps){if(value==null||value==='')continue;let r=await sendToSiap(tab.id,'SET_FILTER',{id,value,postback});if(!r?.ok)throw new Error(r?.message||'Não foi possível aplicar um dos filtros do Diário.');if(r.changed&&postback){await sleep(500);await waitForTabComplete(tab.id)}}
+  let listed=await sendToSiap(tab.id,'LIST_CLASSES',{});if(!listed?.ok)throw new Error(listed?.message||'Não foi possível listar as turmas.');await sleep(500);await waitForTabComplete(tab.id);
   const nav=await sendToSiap(tab.id,'GET_NAVIGATION',{});
   if(!nav?.ok)throw new Error(nav?.message||'Não foi possível ler as turmas encontradas.');
-  return{type:'NAVIGATION_DATA',payload:nav.payload||{}};
+  return{type:'NAVIGATION_DATA',payload:{...(nav.payload||{}),_mode:'classes'}};
  }
  if(cmd==='OPEN_CLASS'){
   let selected=await sendToSiap(tab.id,'SELECT_CLASS',{classText:payload.classText});if(!selected?.ok)throw new Error(selected?.message||'Não foi possível selecionar a turma.');await waitForTabComplete(tab.id);
-  let opened=await sendToSiap(tab.id,'OPEN_NOTES',{});if(!opened?.ok)throw new Error(opened?.message||'Não foi possível abrir Notas.');await waitForTabComplete(tab.id);
+  let opened=await sendToSiap(tab.id,'OPEN_NOTES',{});if(!opened?.ok)throw new Error(opened?.message||'Não foi possível abrir Notas.');await sleep(500);await waitForTabComplete(tab.id);
   const snap=await sendToSiap(tab.id,'READ_SIAP',{});
   if(!snap?.ok)throw new Error(snap?.message||'Não foi possível ler as colunas A e B.');
   if(!snap.payload?.columns?.length)throw new Error('A turma foi aberta, mas as colunas A e B não foram identificadas.');
